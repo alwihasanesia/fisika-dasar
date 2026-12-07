@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Laboratorium Momentum</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:"Segoe UI",Roboto,system-ui,sans-serif;color:#16203a}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+h2{position:absolute;left:30px;top:14px;margin:0;font-size:32px;color:#1552a3;font-weight:800}
+.tabs{position:absolute;right:24px;top:16px;display:flex;gap:8px}
+.tabs button.on{background:#1552a3;border-color:#1552a3;color:#fff}
+.sub{position:absolute;left:32px;top:58px;font-size:18px;color:#3d4a66;width:1220px}
+canvas{position:absolute;left:30px;top:92px;width:820px;height:540px;background:#f4f8ff;border-radius:16px}
+.side{position:absolute;left:870px;top:92px;width:380px;height:540px;display:flex;flex-direction:column;gap:10px}
+.card{background:#eef6ff;border-radius:14px;padding:12px 16px;font-size:18px;line-height:1.45}
+.card.o{background:#fff3e6}
+.card b.big{font-size:30px;color:#1552a3}
+.card .f{font-size:16px;color:#3d4a66}
+.ok{color:#2e8b3e;font-weight:800}
+.ctrl{position:absolute;left:24px;right:24px;top:646px;height:62px;display:flex;align-items:center;gap:14px;background:#f4f7fc;border-radius:16px;padding:0 14px;font-size:17px}
+button,select{font-weight:700;font-size:17px;font-family:inherit;height:44px;padding:0 14px;border-radius:12px;border:2px solid #c9d6ec;background:#fff;color:#16203a;cursor:pointer}
+button.p{background:#1552a3;border-color:#1552a3;color:#fff}
+button.o{background:#f4812e;border-color:#f4812e;color:#fff}
+.st{display:flex;align-items:center;gap:4px}
+.st button{width:38px;padding:0}
+.st span.v{min-width:44px;text-align:center;font-weight:800;font-size:20px}
+.lb{font-size:15px;color:#3d4a66;line-height:1.1}
+.pane{display:none;gap:14px;align-items:center}.pane.on{display:flex}
+</style></head><body><div id="stage">
+<h2>Laboratorium Momentum</h2>
+<div class="tabs"><button data-t="imp" class="on">Impuls</button><button data-t="dor">Saling Dorong</button><button data-t="tum">Tumbukan</button><button data-t="gas">Gas</button></div>
+<div class="sub" id="sub"></div>
+<canvas id="cv" width="1640" height="1080"></canvas>
+<div class="side" id="side"></div>
+<div class="ctrl">
+ <div class="pane on" id="c-imp">
+  <div class="st"><span class="lb">Kecepatan<br>jatuh (m/s)</span><button id="i-v-">−</button><span class="v" id="i-v">5</span><button id="i-v+">+</button></div>
+  <div class="st"><span class="lb">Waktu<br>berhenti (s)</span><button id="i-t-">−</button><span class="v" id="i-t">0,01</span><button id="i-t+">+</button></div>
+  <button class="o" id="i-go">Jatuhkan telur</button>
+ </div>
+ <div class="pane" id="c-dor">
+  <div class="st"><span class="lb">Massa kiri<br>(kg)</span><button id="d-a-">−</button><span class="v" id="d-a">50</span><button id="d-a+">+</button></div>
+  <div class="st"><span class="lb">Massa kanan<br>(kg)</span><button id="d-b-">−</button><span class="v" id="d-b">40</span><button id="d-b+">+</button></div>
+  <button class="o" id="d-go">Dorong!</button><button id="d-re">Ulang</button>
+ </div>
+ <div class="pane" id="c-tum">
+  <div class="st"><span class="lb">Massa<br>kiri</span><button id="t-m1-">−</button><span class="v" id="t-m1">1</span><button id="t-m1+">+</button></div>
+  <div class="st"><span class="lb">Massa<br>kanan</span><button id="t-m2-">−</button><span class="v" id="t-m2">1</span><button id="t-m2+">+</button></div>
+  <div class="st"><span class="lb">Kecepatan<br>kiri</span><button id="t-v-">−</button><span class="v" id="t-v">4</span><button id="t-v+">+</button></div>
+  <button id="t-jen" class="p">Lenting</button><button class="o" id="t-go">Tumbukkan</button><button id="t-re">Ulang</button>
+ </div>
+ <div class="pane" id="c-gas">
+  <div class="st"><span class="lb">Banyak<br>partikel</span><button id="g-n-">−</button><span class="v" id="g-n">20</span><button id="g-n+">+</button></div>
+  <div class="st"><span class="lb">Suhu</span><button id="g-T-">−</button><span class="v" id="g-T">2</span><button id="g-T+">+</button></div>
+ </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),W=1640,H=1080;
+const B='#1552a3',J='#f4812e',K='#ffdc59',T='#16203a',G='#3d4a66',HJ='#2e8b3e';
+const f=(n,d=1)=>{const p=Math.pow(10,d);return (n<0?'−':'')+(Math.round(Math.abs(n)*p)/p).toString().replace('.',',');};
+let tab='imp',anim=null;
+function txt(s,x,y,o={}){c.font=`${o.w||600} ${o.s||26}px Segoe UI,Roboto,sans-serif`;c.fillStyle=o.c||T;c.textAlign=o.a||'center';c.textBaseline=o.b||'middle';c.fillText(s,x,y);}
+function rr(x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);}
+function line(x1,y1,x2,y2,col,w){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();}
+function arrow(x1,y1,x2,y2,col,w){if(Math.abs(x2-x1)+Math.abs(y2-y1)<4)return;line(x1,y1,x2,y2,col,w);const a=Math.atan2(y2-y1,x2-x1),h=10+w*2;c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));c.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));c.fill();}
+function dot(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill();}
+function side(h){$('side').innerHTML=h;}
+function stopAnim(){if(anim)cancelAnimationFrame(anim);anim=null;}
+const SUB={imp:'Perubahan momentum telur selalu sama. Makin lama waktu berhentinya, makin kecil gaya yang dirasakan telur.',
+dor:'Dua anak di atas papan luncur saling mendorong. Jumlah momentum sebelum dan sesudah sama-sama nol.',
+tum:'Momentum selalu kekal dalam tumbukan. Energi gerak kekal hanya pada tumbukan lenting.',
+gas:'Partikel gas memantul dari dinding kanan. Setiap pantulan memberi impuls kecil; jumlahnya terasa sebagai tekanan.'};
+// ===== IMPULS
+const IM={v:5,ts:[0.01,0.02,0.05,0.1,0.2,0.3,0.5],ti:0,ph:-1,t:0};const MASS=0.06,BREAK=5;
+function drawImp(){c.clearRect(0,0,W,H);const t=IM.ts[IM.ti],dp=MASS*IM.v,F=dp/t,broke=F>BREAK;
+ const gx=480,gy=820;
+ // hand / cushion: stiff when t small, soft when big
+ const soft=Math.min(1,t/0.3);
+ let ey=200,squash=0;
+ if(IM.ph>=0){const fall=0.8,stop=0.6;
+  if(IM.t<fall){ey=200+(gy-60-200)*(IM.t/fall)**2;}else{const s=Math.min(1,(IM.t-fall)/stop);ey=gy-60+soft*120*Math.sin(s*Math.PI/2);squash=s;}}
+ // cushion
+ c.fillStyle=soft>0.5?'#f6c27a':'#9aa6bd';rr(gx-180,gy-20+soft*0,360,40+soft*90,20);c.fill();
+ txt(soft>0.5?'tangan ditarik / bantalan lunak':'tangan kaku / lantai keras',gx,gy+170,{s:24,c:G});
+ const done=IM.ph>=0&&IM.t>0.8;
+ if(done&&broke){c.fillStyle='#fff6c8';c.beginPath();c.ellipse(gx,ey+30,90,22,0,0,7);c.fill();dot(gx,ey+28,22,'#f5b800');
+  c.strokeStyle='#e9e3d4';c.lineWidth=4;for(let k=0;k<5;k++){const a=k*1.2;line(gx+50*Math.cos(a),ey+10,gx+70*Math.cos(a),ey-10,'#d8cfb8',6);} txt('PECAH!',gx,ey-80,{s:44,w:800,c:'#d62828'});}
+ else{c.fillStyle='#fdf3e1';c.strokeStyle='#c9b48f';c.lineWidth=4;c.beginPath();c.ellipse(gx,ey,46,60,0,0,7);c.fill();c.stroke();if(done)txt('Selamat',gx,ey-100,{s:40,w:800,c:HJ});}
+ // force bar
+ const bx=1000,by=860,bh=Math.min(600,F*20);rr(bx,by-600,90,600,14);c.fillStyle='#eef3fb';c.fill();
+ c.fillStyle=broke?'#d62828':HJ;rr(bx,by-bh,90,bh,14);c.fill();line(bx-20,by-BREAK*20,bx+110,by-BREAK*20,'#d62828',4);txt('batas pecah',bx+45,by-BREAK*20-24,{s:22,c:'#d62828'});txt('gaya',bx+45,by+30,{s:24,c:G});
+ side(`<div class="card"><div class="f">perubahan momentum = massa × kecepatan</div><b class="big">${f(MASS,2)} × ${IM.v} = ${f(dp,2)} kg·m/s</b></div>
+ <div class="card"><div class="f">gaya = perubahan momentum ÷ waktu</div><b class="big">${f(F,1)} N</b></div>
+ <div class="card o">Telur pecah jika gayanya lebih dari sekitar <b>${BREAK} N</b>.</div>
+ <div class="card f">Bak pasir, helm, matras, dan kantong udara memperpanjang waktu berhenti.</div>`);}
+function impGo(){stopAnim();IM.ph=0;IM.t=0;let t0=performance.now();anim=requestAnimationFrame(function a(t){IM.t=(t-t0)/1000;drawImp();if(IM.t<1.6)anim=requestAnimationFrame(a);else anim=null;});}
+// ===== SALING DORONG
+const DR={a:50,b:40,on:false,t:0};
+function drawDor(){c.clearRect(0,0,W,H);const P=100,va=-P/DR.a,vb=P/DR.b,cx=W/2,gy=700,sc=110;
+ line(60,gy+60,W-60,gy+60,'#9aa6bd',4);
+ const xa=cx-70+(DR.on?va*DR.t*sc:0),xb=cx+70+(DR.on?vb*DR.t*sc:0);
+ function kid(x,m,col,face){const s=0.8+m/150;c.fillStyle=col;rr(x-70,gy+30,140,18,9);c.fill();dot(x-45,gy+56,12,T);dot(x+45,gy+56,12,T);
+  c.fillStyle='#fff';rr(x-30*s,gy-120*s,60*s,110*s,14);c.fill();c.strokeStyle=B;c.lineWidth=3;c.stroke();c.fillStyle=B;c.fillRect(x-26*s,gy-12,22*s,44);c.fillRect(x+4*s,gy-12,22*s,44);
+  dot(x,gy-150*s,28*s,'#f2c49b');c.fillStyle=T;c.beginPath();c.arc(x,gy-160*s,28*s,Math.PI,0);c.fill();txt(m+' kg',x,gy+110,{s:26,w:800,c:G});}
+ kid(xa,DR.a,K);kid(xb,DR.b,J);
+ if(DR.on){arrow(xa,gy-250,xa+va*80,gy-250,HJ,8);arrow(xb,gy-250,xb+vb*80,gy-250,HJ,8);}
+ side(`<div class="card"><div class="f">momentum kanan</div><b class="big">${DR.on?'+':''}${DR.on?f(DR.b*vb,0):0} kg·m/s</b><br>kecepatan ${DR.on?f(vb,2):0} m/s</div>
+ <div class="card"><div class="f">momentum kiri</div><b class="big">${DR.on?f(DR.a*va,0):0} kg·m/s</b><br>kecepatan ${DR.on?f(Math.abs(va),2):0} m/s ke kiri</div>
+ <div class="card o">Jumlah momentum: <b>0</b>, sebelum dan sesudah.</div>
+ <div class="card f">Gaya dorongnya sama besar. Anak yang lebih ringan meluncur lebih cepat.</div>`);}
+function dorGo(){stopAnim();DR.on=true;DR.t=0;let t0=performance.now();anim=requestAnimationFrame(function a(t){DR.t=(t-t0)/1000;drawDor();if(DR.t<2.4)anim=requestAnimationFrame(a);else anim=null;});}
+// ===== TUMBUKAN
+const TM={m1:1,m2:1,v:4,len:true,state:0,t:0,x1:0,x2:0,u1:0,u2:0};
+function tumAfter(){const{m1,m2,v}=TM,V=m1*v/(m1+m2);if(TM.len)return[V-m2/(m1+m2)*v,V+m1/(m1+m2)*v];return[V,V];}
+function tumInit(){TM.state=0;TM.x1=250;TM.x2=900;TM.u1=TM.v;TM.u2=0;}
+function drawTum(){c.clearRect(0,0,W,H);const gy=440,sz=m=>40+20*m;line(60,gy+80,W-60,gy+80,'#9aa6bd',4);
+ const s1=sz(TM.m1),s2=sz(TM.m2);
+ c.fillStyle=J;rr(TM.x1-s1,gy+80-2*s1*0.6,2*s1,2*s1*0.6,12);c.fill();txt(TM.m1,TM.x1,gy+80-s1*0.6,{s:30,w:800,c:'#fff'});
+ c.fillStyle=B;rr(TM.x2-s2,gy+80-2*s2*0.6,2*s2,2*s2*0.6,12);c.fill();txt(TM.m2,TM.x2,gy+80-s2*0.6,{s:30,w:800,c:'#fff'});
+ if(TM.u1)arrow(TM.x1,gy-90,TM.x1+TM.u1*60,gy-90,HJ,7);if(TM.u2)arrow(TM.x2,gy-120,TM.x2+TM.u2*60,gy-120,HJ,7);
+ const[a1,a2]=tumAfter();const P0=TM.m1*TM.v,K0=TM.m1*TM.v*TM.v,P1=TM.m1*a1+TM.m2*a2,K1=TM.m1*a1*a1+TM.m2*a2*a2;
+ const rows=[['','Sebelum','','Sesudah',''],['','kiri','kanan','kiri','kanan'],['Kecepatan',f(TM.v,2),'0',TM.state==2?f(a1,2):'?',TM.state==2?f(a2,2):'?'],['Momentum',f(P0,2),'0',TM.state==2?f(TM.m1*a1,2):'?',TM.state==2?f(TM.m2*a2,2):'?'],['Energi gerak (butir)',f(K0,2),'0',TM.state==2?f(TM.m1*a1*a1,2):'?',TM.state==2?f(TM.m2*a2*a2,2):'?']];
+ rows.forEach((r,j)=>r.forEach((v,k)=>txt(v,k==0?140:420+(k-1)*260,700+j*56,{s:24,a:k==0?'left':'center',w:j<2?800:600,c:j<2?B:T})));
+ side(`<div class="card"><div class="f">jumlah momentum</div><b class="big">${f(P0,2)} → ${TM.state==2?f(P1,2):'?'}</b></div>
+ <div class="card"><div class="f">jumlah energi gerak (butir)</div><b class="big">${f(K0,2)} → ${TM.state==2?f(K1,2):'?'}</b></div>
+ <div class="card o">${TM.len?'<b>Lenting</b>: momentum dan energi gerak kekal.':'<b>Menempel</b>: momentum kekal; '+(TM.state==2?f(K0-K1,2)+' butir':'sebagian energi')+' menjadi energi dalam.'}</div>
+ <div class="card f">Energi gerak = massa × kecepatan × kecepatan (satuan buku).</div>`);}
+function tumGo(){stopAnim();tumInit();let last=performance.now();const[a1,a2]=tumAfter();const s1=40+20*TM.m1,s2=40+20*TM.m2;
+ anim=requestAnimationFrame(function a(t){const dt=(t-last)/1000;last=t;TM.x1+=TM.u1*dt*160;TM.x2+=TM.u2*dt*160;
+  if(TM.state==0&&TM.x1+s1>=TM.x2-s2){TM.state=2;TM.u1=a1;TM.u2=a2;}drawTum();if(TM.x1<W+200&&TM.x2<W+200&&TM.x1>-200&&(TM.state<2||Math.max(TM.x1,TM.x2)<W-100))anim=requestAnimationFrame(a);else anim=null;});}
+// ===== GAS
+const GS={n:20,T:2,p:[],hits:[],t:0};
+function gasInit(){GS.p=[];for(let k=0;k<GS.n;k++){const a=Math.random()*6.28,s=Math.sqrt(GS.T)*(0.6+0.8*Math.random())*160;GS.p.push({x:200+Math.random()*700,y:220+Math.random()*460,vx:s*Math.cos(a),vy:s*Math.sin(a)});}GS.hits=[];}
+function drawGas(){c.clearRect(0,0,W,H);const x0=160,y0=180,x1=1000,y1=720;c.strokeStyle=B;c.lineWidth=10;c.strokeRect(x0,y0,x1-x0,y1-y0);c.fillStyle='#c9d6ec';c.fillRect(x1+5,y0,30,y1-y0);
+ for(const q of GS.p)dot(q.x,q.y,12,J);
+ const now=GS.t,recent=GS.hits.filter(h=>now-h.t<0.25);for(const h of recent)dot(x1-4,h.y,10+30*(now-h.t),'rgba(46,139,62,0.5)');
+ const win=GS.hits.filter(h=>now-h.t<2);let P=0;for(const h of win)P+=h.dp;P=P/2/1000;
+ const bx=1180,by=820,bh=Math.min(600,P*250);rr(bx,by-600,90,600,14);c.fillStyle='#eef3fb';c.fill();c.fillStyle=HJ;rr(bx,by-bh,90,bh,14);c.fill();txt('tekanan',bx+45,by+30,{s:24,c:G});
+ side(`<div class="card"><div class="f">tekanan pada dinding kanan</div><b class="big">${f(P,1)}</b> satuan</div>
+ <div class="card o">Partikel lebih banyak → tumbukan lebih sering.<br>Suhu lebih tinggi → tumbukan lebih keras <b>dan</b> lebih sering.</div>
+ <div class="card f">Coba gandakan banyak partikel, lalu gandakan suhu. Bandingkan kenaikan tekanannya.</div>`);}
+function gasLoop(){stopAnim();let last=performance.now();anim=requestAnimationFrame(function a(t){const dt=Math.min(0.03,(t-last)/1000);last=t;GS.t+=dt;
+ for(const q of GS.p){q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.x<172){q.x=172;q.vx*=-1;}if(q.x>988){q.x=988;GS.hits.push({t:GS.t,y:q.y,dp:2*Math.abs(q.vx)});q.vx*=-1;}if(q.y<192){q.y=192;q.vy*=-1;}if(q.y>708){q.y=708;q.vy*=-1;}}
+ GS.hits=GS.hits.filter(h=>GS.t-h.t<2);drawGas();anim=requestAnimationFrame(a);});}
+// ===== UI
+function vals(){$('i-v').textContent=IM.v;$('i-t').textContent=f(IM.ts[IM.ti],2);$('d-a').textContent=DR.a;$('d-b').textContent=DR.b;$('t-m1').textContent=TM.m1;$('t-m2').textContent=TM.m2;$('t-v').textContent=TM.v;$('g-n').textContent=GS.n;$('g-T').textContent=GS.T;}
+function draw(){$('sub').textContent=SUB[tab];vals();stopAnim();if(tab==='imp'){IM.ph=-1;drawImp();}else if(tab==='dor'){DR.on=false;drawDor();}else if(tab==='tum'){tumInit();drawTum();}else{gasInit();gasLoop();}}
+function bind(id,fn){$(id).onclick=fn;}
+bind('i-v-',()=>{IM.v=Math.max(1,IM.v-1);IM.ph=-1;vals();drawImp();});bind('i-v+',()=>{IM.v=Math.min(10,IM.v+1);IM.ph=-1;vals();drawImp();});
+bind('i-t-',()=>{IM.ti=Math.max(0,IM.ti-1);IM.ph=-1;vals();drawImp();});bind('i-t+',()=>{IM.ti=Math.min(IM.ts.length-1,IM.ti+1);IM.ph=-1;vals();drawImp();});bind('i-go',impGo);
+bind('d-a-',()=>{DR.a=Math.max(20,DR.a-10);DR.on=false;vals();drawDor();});bind('d-a+',()=>{DR.a=Math.min(100,DR.a+10);DR.on=false;vals();drawDor();});
+bind('d-b-',()=>{DR.b=Math.max(20,DR.b-10);DR.on=false;vals();drawDor();});bind('d-b+',()=>{DR.b=Math.min(100,DR.b+10);DR.on=false;vals();drawDor();});
+bind('d-go',dorGo);bind('d-re',()=>{stopAnim();DR.on=false;drawDor();});
+[['t-m1','m1',1,4],['t-m2','m2',1,4],['t-v','v',1,6]].forEach(([id,k,lo,hi])=>{bind(id+'-',()=>{TM[k]=Math.max(lo,TM[k]-1);stopAnim();tumInit();vals();drawTum();});bind(id+'+',()=>{TM[k]=Math.min(hi,TM[k]+1);stopAnim();tumInit();vals();drawTum();});});
+bind('t-jen',()=>{TM.len=!TM.len;$('t-jen').textContent=TM.len?'Lenting':'Menempel';stopAnim();tumInit();drawTum();});bind('t-go',tumGo);bind('t-re',()=>{stopAnim();tumInit();drawTum();});
+bind('g-n-',()=>{GS.n=Math.max(5,GS.n-5);vals();gasInit();});bind('g-n+',()=>{GS.n=Math.min(60,GS.n+5);vals();gasInit();});
+bind('g-T-',()=>{GS.T=Math.max(1,GS.T-1);vals();gasInit();});bind('g-T+',()=>{GS.T=Math.min(6,GS.T+1);vals();gasInit();});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='c-'+tab));draw();});
+document.addEventListener('keydown',e=>e.stopPropagation());
+const fit=()=>{const s=Math.min(innerWidth/1280,innerHeight/720);$('stage').style.transform=`scale(${s})`;};
+addEventListener('resize',fit);fit();draw();
+}
+</script></body></html>

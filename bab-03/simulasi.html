@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulasi Ayunan dan Energi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ramah, seperti guru IPA yang mengajak bermain di lab
+   IDEA: buku tulis berpetak di meja lab — ayunan di kiri, petak catatan di kanan
+   PICTURE: ayunan yang benar-benar berayun, butir energi berpindah gelas, titik menggambar Peta Gerak
+   COLOUR and TYPE: kertas putih kebiruan, tinta pulpen biru, kuning energi tinggi, oranye energi gerak; Baloo 2 + Nunito
+   LAYOUT: dua kolom (ayunan | Peta Gerak), lalu Peta Tempat, tombol, dan tabel foto memanjang */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fc,#0f141d);--card:light-dark(#ffffff,#171e2b);--ink:light-dark(#16203a,#e6ebf5);--soft:light-dark(#5a6680,#9aa6be);--line:light-dark(#d9e1ef,#2a3446);--grid:light-dark(#e7edf7,#1f2838);--blue:light-dark(#1f5fd6,#6ea2ff);--hi:light-dark(#e5a800,#ffcc33);--mv:light-dark(#e8562a,#ff8a5c);--blank:light-dark(#eef1f7,#232c3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,16px)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{padding-bottom:8px;max-width:1240px;margin:0 auto}
+.top h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
+.top p{margin:10px 0 0;max-width:62ch;color:var(--soft);font-size:17px}
+</style>
+<header class="band top">
+  <h1>Ayunan dan Energi yang Tidak Hilang</h1>
+  <p>Lepaskan ayunan, lalu amati butir energi berpindah antara Gelas Tinggi dan Gelas Gerak. Setiap saat ayunan juga meninggalkan satu titik di Peta Gerak.</p>
+</header>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;max-width:1240px;margin:0 auto;padding-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h2{font-size:24px;margin-bottom:6px}
+.wide{grid-column:1/-1}
+svg{display:block;width:100%;height:auto}
+.hint{margin:6px 0 0;font-size:14px;color:var(--soft)}
+.cups{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+.cup{border:2px solid var(--line);border-top:0;border-radius:0 0 22px 22px;padding:10px 12px 14px}
+.cupname{display:flex;justify-content:space-between;font-weight:700;margin-bottom:8px}
+.cupname b{font-family:"Baloo 2",sans-serif;font-size:26px;line-height:1}
+.dots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--blank);transition:background .15s}
+#dT i.on{background:var(--hi)}#dK i.on{background:var(--mv)}
+.sum{margin:12px 0 0;font-size:18px;text-align:center}
+.sum b{font-family:"Baloo 2",sans-serif;font-size:30px;color:var(--blue)}
+@media(max-width:760px){.lab{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="band lab">
+  <section class="card" aria-label="Ayunan dan butir energi">
+    <h2>Ayunan</h2>
+    <svg id="sw" viewBox="0 0 400 290" role="img" aria-label="Ayunan yang berayun di atas penggaris simpangan"></svg>
+    <div class="cups">
+      <div class="cup"><div class="cupname"><span>Gelas Tinggi</span><b id="nT">25</b></div><div class="dots" id="dT"></div></div>
+      <div class="cup"><div class="cupname"><span>Gelas Gerak</span><b id="nK">0</b></div><div class="dots" id="dK"></div></div>
+    </div>
+    <p class="sum">Jumlah butir: <b id="nS">25</b></p>
+  </section>
+
+  <section class="card" aria-label="Peta Gerak">
+    <h2>Peta Gerak</h2>
+    <svg id="ph" viewBox="0 0 400 400" role="img" aria-label="Peta Gerak: simpangan mendatar, kecepatan berarah tegak"></svg>
+    <p class="hint">Mendatar = simpangan (kotak). Tegak = kecepatan berarah: + ke kanan, − ke kiri.</p>
+  </section>
+
+  <section class="card wide" aria-label="Peta Tempat">
+    <h2>Peta Tempat</h2>
+    <svg id="pl" viewBox="0 0 800 74" role="img" aria-label="Garis bilangan simpangan dari minus 5 sampai plus 5"></svg>
+    <p class="hint" id="plh">Peta Tempat hanya tahu letak, tidak tahu arah.</p>
+  </section>
+
+<style>
+.ctrl{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+button,select{font:700 16px Nunito,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--blue);border-color:var(--blue);color:#fff}
+button.cam{border-color:var(--mv);color:var(--mv)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.set{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-top:16px}
+.set label{display:flex;gap:10px;align-items:center;font-weight:600}
+input[type=range]{width:170px;accent-color:var(--blue);height:44px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--mv)}
+.ask{background:var(--bg);border-radius:14px;padding:14px 16px}
+.ask h3{margin:0 0 6px;font-size:17px}
+.ask ol{margin:0;padding-left:20px}.ask li{margin:4px 0}
+.keys{font-size:13px;color:var(--soft);margin:10px 0 0}
+@media(max-width:760px){.ctrl{grid-template-columns:minmax(0,1fr)}}
+</style>
+  <section class="card wide ctrl" aria-label="Tombol">
+    <div>
+      <div class="btns">
+        <button id="play" class="main">Mulai ayunan</button>
+        <button id="foto" class="cam">Ambil foto</button>
+        <button id="reset">Ulang</button>
+      </div>
+      <div class="set">
+        <label for="amp">Simpangan awal <input id="amp" type="range" min="1" max="5" step="1" value="5"> <b id="ampv">5 kotak</b></label>
+        <label><input id="fric" type="checkbox"> Ada gesekan</label>
+        <label for="spd">Kecepatan tayang <select id="spd"><option value="0.35">Lambat</option><option value="1" selected>Normal</option></select></label>
+      </div>
+      <p class="keys">Spasi = mulai/jeda · F = ambil foto · R = ulang</p>
+    </div>
+    <div class="ask">
+      <h3>Coba di kelas</h3>
+      <ol>
+        <li>Ambil foto dua kali saat ayunan di tengah. Samakah letaknya di Peta Tempat? Samakah di Peta Gerak?</li>
+        <li>Perhatikan jumlah butir. Pernahkah berubah saat tanpa gesekan?</li>
+        <li>Nyalakan gesekan. Bentuk apa yang digambar di Peta Gerak?</li>
+      </ol>
+    </div>
+  </section>
+
+<style>
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:14px;color:var(--soft);font-weight:700}
+th:first-child,td:first-child{text-align:left}
+.empty{color:var(--soft);margin:8px 0 0}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+</style>
+  <section class="card wide" aria-label="Foto ayunan">
+    <div class="phead"><h2>Catatan foto</h2><button id="clear">Hapus semua foto</button></div>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Foto</th><th>Simpangan</th><th>Butir tinggi</th><th>Butir gerak</th><th>Jumlah</th><th>Kecepatan berarah</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="empty">Belum ada foto. Tekan "Ambil foto" saat ayunan bergerak.</p>
+  </section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const W = Math.PI / 2;                 // satu bolak-balik = 4 detik
+const G = Math.log(1.25) / Math.PI;    // gesekan: simpangan 5 jadi 4 dalam setengah ayunan
+const S = {A: 5, t: 0, run: false, fric: false, spd: 1, trail: [], photos: [], stopped: false};
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+const fmt = (n, signed) => {
+  const r = Math.round(n * 10) / 10, a = Math.abs(r);
+  const s = (Number.isInteger(a) ? String(a) : a.toFixed(1)).replace('.', ',');
+  if (r === 0) return '0';
+  return r < 0 ? '−' + s : (signed ? '+' + s : s);
+};
+
+function state() {
+  const g = S.fric ? G : 0, e = Math.exp(-g * W * S.t), c = Math.cos(W * S.t), s = Math.sin(W * S.t);
+  return {x: S.A * e * (c + g * s), v: -S.A * e * (1 + g * g) * s, amp: S.A * e};
+}
+
+for (const id of ['dT', 'dK']) $(id).innerHTML = '<i></i>'.repeat(25);
+
+/* ayunan */
+const PX = 200, PY = 18, L = 230, DEG = 7.5 * Math.PI / 180;
+const bobX = x => PX + L * Math.sin(x * DEG), bobY = x => PY + L * Math.cos(x * DEG);
+function drawSwing(x) {
+  const ticks = [];
+  for (let k = -5; k <= 5; k++) {
+    const tx = bobX(k);
+    ticks.push(`<line x1="${tx}" x2="${tx}" y1="262" y2="${k % 5 === 0 ? 274 : 270}" stroke="${css('--soft')}"/>`);
+    ticks.push(`<text x="${tx}" y="288" text-anchor="middle" font-size="12" fill="${css('--soft')}">${k > 0 ? '+' + k : k < 0 ? '−' + -k : 0}</text>`);
+  }
+  const bx = bobX(x), by = bobY(x), a0 = bobX(-5.6), a1 = bobX(5.6), ay = bobY(5.6);
+  $('sw').innerHTML =
+    `<rect x="150" y="8" width="100" height="10" rx="5" fill="${css('--line')}"/>` +
+    `<path d="M${a0} ${ay} A${L} ${L} 0 0 0 ${a1} ${ay}" fill="none" stroke="${css('--line')}" stroke-dasharray="4 5"/>` +
+    `<line x1="${bobX(-5.6)}" x2="${bobX(5.6)}" y1="262" y2="262" stroke="${css('--soft')}"/>` + ticks.join('') +
+    `<line x1="${PX}" y1="${PY}" x2="${bx}" y2="${by}" stroke="${css('--ink')}" stroke-width="2"/>` +
+    `<line x1="${bx}" x2="${bx}" y1="${by + 16}" y2="258" stroke="${css('--blue')}" stroke-dasharray="3 4" opacity=".6"/>` +
+    `<circle cx="${bx}" cy="${by}" r="16" fill="${css('--blue')}"/><circle cx="${bx - 5}" cy="${by - 5}" r="5" fill="#fff" opacity=".45"/>` +
+    `<circle cx="${PX}" cy="${PY}" r="4" fill="${css('--ink')}"/>`;
+}
+
+/* peta gerak */
+const CX = 205, CY = 195, U = 32;
+const gx = x => CX + x * U, gy = v => CY - v * U;
+function drawPhase(x, v) {
+  const g = [], c = css('--grid'), soft = css('--soft'), ink = css('--ink');
+  for (let k = -5; k <= 5; k++) {
+    g.push(`<line x1="${gx(k)}" x2="${gx(k)}" y1="${gy(5.5)}" y2="${gy(-5.5)}" stroke="${c}"/>`);
+    g.push(`<line x1="${gx(-5.5)}" x2="${gx(5.5)}" y1="${gy(k)}" y2="${gy(k)}" stroke="${c}"/>`);
+    if (k && k % 2 === 0) {
+      g.push(`<text x="${gx(k)}" y="${CY + 15}" text-anchor="middle" font-size="11" fill="${soft}">${k > 0 ? '+' + k : '−' + -k}</text>`);
+      g.push(`<text x="${CX - 6}" y="${gy(k) + 4}" text-anchor="end" font-size="11" fill="${soft}">${k > 0 ? '+' + k : '−' + -k}</text>`);
+    }
+  }
+  g.push(`<line x1="${gx(-5.5)}" x2="${gx(5.5)}" y1="${CY}" y2="${CY}" stroke="${soft}" stroke-width="1.4"/>`);
+  g.push(`<line x1="${CX}" x2="${CX}" y1="${gy(5.5)}" y2="${gy(-5.5)}" stroke="${soft}" stroke-width="1.4"/>`);
+  g.push(`<text x="${gx(5.5)}" y="${CY - 8}" text-anchor="end" font-size="12" fill="${ink}">simpangan</text>`);
+  g.push(`<text x="${CX + 8}" y="${gy(5.5) + 10}" font-size="12" fill="${ink}">kecepatan</text>`);
+  const col = S.fric ? css('--mv') : css('--blue');
+  if (S.trail.length > 1) g.push(`<polyline points="${S.trail.map(p => gx(p[0]).toFixed(1) + ',' + gy(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`);
+  for (const p of S.photos) {
+    g.push(`<circle cx="${gx(p.x)}" cy="${gy(p.v)}" r="9" fill="${css('--card')}" stroke="${css('--mv')}" stroke-width="2"/>`);
+    g.push(`<text x="${gx(p.x)}" y="${gy(p.v) + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="${css('--mv')}">${p.n}</text>`);
+  }
+  g.push(`<circle cx="${gx(x)}" cy="${gy(v)}" r="7" fill="${col}" stroke="${css('--card')}" stroke-width="2"/>`);
+  $('ph').innerHTML = g.join('');
+}
+
+/* peta tempat */
+function drawPlace(x) {
+  const px = k => 400 + k * 68, g = [], soft = css('--soft');
+  g.push(`<line x1="${px(-5.6)}" x2="${px(5.6)}" y1="32" y2="32" stroke="${soft}" stroke-width="1.6"/>`);
+  for (let k = -5; k <= 5; k++) {
+    g.push(`<line x1="${px(k)}" x2="${px(k)}" y1="25" y2="39" stroke="${soft}"/>`);
+    g.push(`<text x="${px(k)}" y="60" text-anchor="middle" font-size="14" fill="${soft}">${k > 0 ? '+' + k : k < 0 ? '−' + -k : 0}</text>`);
+  }
+  for (const p of S.photos) g.push(`<circle cx="${px(p.x)}" cy="32" r="6" fill="none" stroke="${css('--mv')}" stroke-width="2"/>`);
+  g.push(`<circle cx="${px(x)}" cy="32" r="10" fill="${css('--blue')}"/>`);
+  $('pl').innerHTML = g.join('');
+}
+
+function drawCups(x, v) {
+  const T = x * x, K = v * v, tot = Math.round(T + K), nT = Math.min(25, Math.round(T)), nK = Math.max(0, Math.min(25, tot - nT));
+  [...$('dT').children].forEach((d, i) => d.classList.toggle('on', i < nT));
+  [...$('dK').children].forEach((d, i) => d.classList.toggle('on', i < nK));
+  $('nT').textContent = nT; $('nK').textContent = nK; $('nS').textContent = nT + nK;
+}
+
+function render() {
+  const {x, v} = state();
+  drawSwing(x); drawPhase(x, v); drawPlace(x); drawCups(x, v);
+}
+
+function renderRows() {
+  $('rows').innerHTML = S.photos.map(p =>
+    `<tr><td>${p.n}</td><td>${fmt(p.x, 1)}</td><td>${fmt(p.x * p.x)}</td><td>${fmt(p.v * p.v)}</td><td>${fmt(p.x * p.x + p.v * p.v)}</td><td>${fmt(p.v, 1)}</td></tr>`).join('');
+  $('empty').hidden = S.photos.length > 0;
+}
+
+let last = 0;
+function tick(ts) {
+  const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0;
+  last = ts;
+  if (S.run) {
+    S.t += dt * S.spd;
+    const st = state();
+    S.trail.push([st.x, st.v]);
+    if (S.trail.length > (S.fric ? 4000 : 900)) S.trail.shift();
+    if (S.fric && st.amp < 0.05) { S.run = false; S.stopped = true; $('play').textContent = 'Ayunan berhenti'; }
+  }
+  render();
+  requestAnimationFrame(tick);
+}
+
+function reset() {
+  S.t = 0; S.trail = []; S.run = false; S.stopped = false;
+  $('play').textContent = 'Mulai ayunan';
+  render();
+}
+
+$('play').addEventListener('click', () => {
+  if (S.stopped) reset();
+  S.run = !S.run;
+  $('play').textContent = S.run ? 'Jeda' : 'Lanjutkan';
+});
+$('foto').addEventListener('click', () => {
+  const {x, v} = state();
+  S.photos.push({n: S.photos.length + 1, x, v});
+  renderRows();
+});
+$('reset').addEventListener('click', reset);
+$('clear').addEventListener('click', () => { S.photos = []; renderRows(); });
+$('amp').addEventListener('input', e => { S.A = +e.target.value; $('ampv').textContent = S.A + ' kotak'; reset(); });
+$('fric').addEventListener('change', e => { S.fric = e.target.checked; reset(); });
+$('spd').addEventListener('change', e => { S.spd = +e.target.value; });
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,select,button') && e.key !== 'f' && e.key !== 'F') return;
+  if (e.key === ' ') { e.preventDefault(); $('play').click(); }
+  else if (e.key === 'f' || e.key === 'F') $('foto').click();
+  else if (e.key === 'r' || e.key === 'R') $('reset').click();
+});
+
+renderRows();
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

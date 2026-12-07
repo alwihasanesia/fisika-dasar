@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Laboratorium Gaya</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:"Segoe UI",Roboto,system-ui,sans-serif;color:#16203a}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+h2{position:absolute;left:30px;top:14px;margin:0;font-size:32px;color:#1552a3;font-weight:800}
+.tabs{position:absolute;right:24px;top:16px;display:flex;gap:8px}
+.tabs button{height:42px}
+.tabs button.on{background:#1552a3;border-color:#1552a3;color:#fff}
+.sub{position:absolute;left:32px;top:58px;font-size:18px;color:#3d4a66;width:1220px}
+canvas{position:absolute;left:30px;top:92px;width:820px;height:540px;background:#f4f8ff;border-radius:16px}
+.side{position:absolute;left:870px;top:92px;width:380px;height:540px;display:flex;flex-direction:column;gap:10px}
+.card{background:#eef6ff;border-radius:14px;padding:12px 16px;font-size:18px;line-height:1.45}
+.card.o{background:#fff3e6}
+.card b.big{font-size:30px;color:#1552a3}
+.card .f{font-size:16px;color:#3d4a66}
+.ok{color:#2e8b3e;font-weight:800}
+.ctrl{position:absolute;left:24px;right:24px;top:646px;height:62px;display:flex;align-items:center;gap:14px;background:#f4f7fc;border-radius:16px;padding:0 14px;font-size:17px;flex-wrap:nowrap}
+button,select{font-weight:700;font-size:17px;font-family:inherit;height:44px;padding:0 14px;border-radius:12px;border:2px solid #c9d6ec;background:#fff;color:#16203a;cursor:pointer}
+button.p{background:#1552a3;border-color:#1552a3;color:#fff}
+button.o{background:#f4812e;border-color:#f4812e;color:#fff}
+.st{display:flex;align-items:center;gap:4px}
+.st button{width:38px;padding:0}
+.st span.v{min-width:34px;text-align:center;font-weight:800;font-size:20px}
+.lb{font-size:15px;color:#3d4a66;line-height:1.1}
+.pane{display:none}.pane.on{display:flex}
+</style></head><body><div id="stage">
+<h2>Laboratorium Gaya</h2>
+<div class="tabs"><button data-t="gaya" class="on">Gaya</button><button data-t="piston">Piston</button><button data-t="torsi">Jungkat-jungkit</button><button data-t="daya">Engkol dan Daya</button></div>
+<div class="sub" id="sub"></div>
+<canvas id="cv" width="1640" height="1080"></canvas>
+<div class="side" id="side"></div>
+<div class="ctrl">
+ <div class="pane on" id="c-gaya" style="gap:14px;align-items:center">
+  <select id="g-sys"><option value="bola">Bola (2 butir tiap petak)</option><option value="pegas">Pegas (tempat × tempat)</option><option value="lereng">Papan curam (3 butir tiap petak)</option><option value="datar">Lantai datar</option></select>
+  <div class="st"><span class="lb">Tempat</span><button id="g-x-">−</button><span class="v" id="g-x">3</span><button id="g-x+">+</button></div>
+  <div class="st"><span class="lb">Massa<br>(kelereng)</span><button id="g-m-">−</button><span class="v" id="g-m">1</span><button id="g-m+">+</button></div>
+ </div>
+ <div class="pane" id="c-piston" style="gap:14px;align-items:center">
+  <div class="st"><span class="lb">Tekanan</span><button id="p-P-">−</button><span class="v" id="p-P">3</span><button id="p-P+">+</button></div>
+  <div class="st"><span class="lb">Luas<br>piston</span><button id="p-A-">−</button><span class="v" id="p-A">4</span><button id="p-A+">+</button></div>
+  <div class="st"><span class="lb">Geser</span><button id="p-d-">−</button><span class="v" id="p-d">2</span><button id="p-d+">+</button></div>
+  <button class="o" id="p-go">Dorong piston</button>
+ </div>
+ <div class="pane" id="c-torsi" style="gap:12px;align-items:center">
+  <div class="st"><span class="lb">Berat<br>kiri</span><button id="t-wl-">−</button><span class="v" id="t-wl">3</span><button id="t-wl+">+</button></div>
+  <div class="st"><span class="lb">Lengan<br>kiri</span><button id="t-rl-">−</button><span class="v" id="t-rl">2</span><button id="t-rl+">+</button></div>
+  <div class="st"><span class="lb">Berat<br>kanan</span><button id="t-wr-">−</button><span class="v" id="t-wr">2</span><button id="t-wr+">+</button></div>
+  <div class="st"><span class="lb">Lengan<br>kanan</span><button id="t-rr-">−</button><span class="v" id="t-rr">3</span><button id="t-rr+">+</button></div>
+ </div>
+ <div class="pane" id="c-daya" style="gap:14px;align-items:center">
+  <div class="st"><span class="lb">Gaya</span><button id="d-F-">−</button><span class="v" id="d-F">7</span><button id="d-F+">+</button></div>
+  <div class="st"><span class="lb">Lengan</span><button id="d-r-">−</button><span class="v" id="d-r">1</span><button id="d-r+">+</button></div>
+  <div class="st"><span class="lb">Putaran tiap<br>ketukan</span><button id="d-n-">−</button><span class="v" id="d-n">1</span><button id="d-n+">+</button></div>
+  <button class="o" id="d-go">Putar</button>
+ </div>
+</div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),W=1640,H=1080;
+const B='#1552a3',J='#f4812e',K='#ffdc59',T='#16203a',G='#3d4a66';
+const f=n=>(n<0?'−':'')+(Math.round(Math.abs(n)*100)/100).toString().replace('.',',');
+let tab='gaya',anim=null;
+const S={gaya:{sys:'bola',x:3,m:1},piston:{P:3,A:4,d:2,t:0},torsi:{wl:3,rl:2,wr:2,rr:3,ang:0},daya:{F:7,r:1,n:1,ang:0,turns:0}};
+const SYS={bola:{V:x=>2*x,X:[1,9],name:'Energi tinggi',dir:'ke bawah',v:true},pegas:{V:x=>x*x,X:[-5,5],name:'Energi pegas',dir:''},lereng:{V:x=>3*x,X:[1,9],name:'Energi tinggi',dir:'menuruni papan'},datar:{V:x=>6,X:[1,9],name:'Energi tinggi',dir:''}};
+const SUB={gaya:'Gaya adalah lereng bukit energi: (energi kiri − energi kanan) ÷ 2. Pilih tempat dan massa.',piston:'Gas bertekanan mendorong piston. Usaha gas = tekanan × pertambahan volume.',torsi:'Torsi = berat × lengan. Jungkat-jungkit seimbang jika torsi kiri sama dengan torsi kanan.',daya:'Usaha satu putaran = gaya × keliling = torsi × 2π. Daya = usaha tiap ketukan.'};
+function txt(s,x,y,o={}){c.font=`${o.w||600} ${o.s||26}px Segoe UI,Roboto,sans-serif`;c.fillStyle=o.c||T;c.textAlign=o.a||'center';c.textBaseline=o.b||'middle';c.fillText(s,x,y);}
+function arrow(x1,y1,x2,y2,col,w=8){c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();const a=Math.atan2(y2-y1,x2-x1),h=w*3;c.beginPath();c.moveTo(x2+Math.cos(a)*h*0.6,y2+Math.sin(a)*h*0.6);c.lineTo(x2-Math.cos(a-0.5)*h,y2-Math.sin(a-0.5)*h);c.lineTo(x2-Math.cos(a+0.5)*h,y2-Math.sin(a+0.5)*h);c.closePath();c.fill();}
+function rr(x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);}
+function side(html){$('side').innerHTML=html;}
+// ---------- GAYA
+function drawGaya(){
+ const s=S.gaya,Y=SYS[s.sys];c.clearRect(0,0,W,H);
+ const xs=[];for(let x=Y.X[0]-1;x<=Y.X[1]+1;x++)xs.push(x);
+ const vmax=Math.max(...xs.map(Y.V),1),bw=W/(xs.length+1),base=880,sc=620/vmax;
+ xs.forEach((x,i)=>{const cx=bw*(i+1),v=Y.V(x),h=v*sc;const sel=x===s.x,nb=Math.abs(x-s.x)===1;
+  c.fillStyle=sel?J:(nb?'#7fa6dd':'#c8d8f0');rr(cx-bw*0.36,base-h,bw*0.72,h,10);c.fill();
+  txt(f(v),cx,base-h-24,{s:24,c:G});txt(f(x),cx,base+34,{s:26,w:700});});
+ txt('tempat',W/2,base+80,{s:24,c:G});txt(Y.name+' (butir)',30,40,{s:24,c:G,a:'left'});
+ const i=xs.indexOf(s.x),cx=bw*(i+1),F=(Y.V(s.x-1)-Y.V(s.x+1))/2,dor=F/(2*s.m);
+ // ball
+ const by=base-Y.V(s.x)*sc-70;c.fillStyle=J;c.beginPath();c.arc(cx,by,24+s.m*4,0,7);c.fill();txt(s.m,cx,by,{c:'#fff',s:24,w:800});
+ if(F!==0)arrow(cx,by-60,cx+Math.sign(F)*Math.min(260,40+Math.abs(F)*30),by-60,B,10);
+ else txt('tidak ada gaya',cx,by-64,{s:24,c:B,w:700});
+ side(`<div class="card">Energi di kiri: <b>${f(Y.V(s.x-1))}</b> butir<br>Energi di kanan: <b>${f(Y.V(s.x+1))}</b> butir</div>
+ <div class="card"><div class="f">gaya = (kiri − kanan) ÷ 2</div><b class="big">${f(F)}</b> butir per petak<br><span class="f">${F>0?'ke kanan (atau ke atas)':F<0?'ke kiri (atau ke bawah)':'seimbang, benda tidak didorong'}</span></div>
+ <div class="card o"><div class="f">dorongan = gaya ÷ (2 × massa)</div><b class="big">${f(dor)}</b> petak per ketukan<br><span class="f">setiap ketukan, kecepatan berubah sebesar ini</span></div>
+ <div class="card f">Benda selalu didorong <b>menuruni bukit energi</b>. Makin curam bukitnya, makin besar gayanya. Benda yang lebih berat berubah kecepatannya lebih sedikit.</div>`);}
+// ---------- PISTON
+function drawPiston(){
+ const s=S.piston;c.clearRect(0,0,W,H);
+ const u=46,x0=120,y0=260,hA=Math.sqrt(s.A)*u*1.4,len0=6*u,dx=s.d*u*s.t;
+ const top=y0+300-hA/2;
+ // cylinder
+ c.fillStyle='#dfe9f8';rr(x0,top-20,len0+s.d*u+160,hA+40,14);c.fill();
+ c.fillStyle='#fff3e6';c.fillRect(x0+10,top,len0+dx,hA);
+ // particles
+ const n=40,seed=t=>{const v=Math.sin(t*999)*10000;return v-Math.floor(v);};
+ for(let k=0;k<n;k++){const px=x0+20+seed(k+1)*(len0+dx-40),py=top+10+seed(k+77)*(hA-20);c.fillStyle=J;c.beginPath();c.arc(px,py,7,0,7);c.fill();}
+ // new volume shading
+ if(dx>0){c.fillStyle='rgba(21,82,163,0.15)';c.fillRect(x0+10+len0,top,dx,hA);}
+ // piston
+ const px=x0+10+len0+dx;c.fillStyle=B;c.fillRect(px,top-10,26,hA+20);c.fillStyle='#7fa6dd';c.fillRect(px+26,top+hA/2-12,300,24);
+ arrow(px+60,top-50,px+60+80+s.P*25,top-50,B,9);txt('gaya = tekanan × luas = '+f(s.P*s.A),px+80,top-100,{s:26,a:'left',c:B,w:700});
+ c.strokeStyle=G;c.lineWidth=3;c.setLineDash([10,8]);c.beginPath();c.moveTo(x0+10+len0,top-20);c.lineTo(x0+10+len0,top+hA+60);c.moveTo(x0+10+len0+s.d*u,top-20);c.lineTo(x0+10+len0+s.d*u,top+hA+60);c.stroke();c.setLineDash([]);
+ txt('geser '+s.d+' petak',x0+10+len0+s.d*u/2,top+hA+90,{s:24,c:G});
+ // P-V mini chart
+ const gx=1010,gy=640,gw=560,gh=360;c.strokeStyle=G;c.lineWidth=3;c.beginPath();c.moveTo(gx,gy-gh);c.lineTo(gx,gy);c.lineTo(gx+gw,gy);c.stroke();
+ txt('volume',gx+gw-40,gy+34,{s:22,c:G});txt('tekanan',gx+10,gy-gh-22,{s:22,c:G,a:'left'});
+ const vx=v=>gx+v*gw/60,py=p=>gy-p*gh/8;const V0=6*s.A;
+ c.fillStyle='rgba(244,129,46,0.35)';c.fillRect(vx(V0),py(s.P),vx(V0+s.A*s.d*s.t)-vx(V0),gy-py(s.P));
+ c.strokeStyle=J;c.lineWidth=6;c.beginPath();c.moveTo(vx(V0),py(s.P));c.lineTo(vx(V0+s.A*s.d),py(s.P));c.stroke();
+ txt('luas = usaha',vx(V0+s.A*s.d/2),py(s.P)+ (gy-py(s.P))/2,{s:22,c:T});
+ const dV=s.A*s.d,Wk=s.P*dV;
+ side(`<div class="card">Tekanan: <b>${s.P}</b><br>Luas piston: <b>${s.A}</b> petak persegi<br>Geser: <b>${s.d}</b> petak</div>
+ <div class="card"><div class="f">pertambahan volume = luas × geser</div><b class="big">${dV}</b> petak kubik</div>
+ <div class="card o"><div class="f">usaha gas = tekanan × pertambahan volume</div><b class="big">${f(Wk*s.t)}</b> butir ${s.t>=1?'<span class="ok">✓</span>':''}</div>
+ <div class="card f">Di grafik tekanan–volume, usaha gas sama dengan <b>luas daerah di bawah garis</b>. Gaya pada piston = ${s.P} × ${s.A} = ${s.P*s.A} butir per petak, dan ${s.P*s.A} × ${s.d} = ${s.P*s.A*s.d} butir.</div>`);}
+function pistonGo(){stopAnim();S.piston.t=0;const t0=performance.now();anim=requestAnimationFrame(function a(t){S.piston.t=Math.min(1,(t-t0)/1500);draw();if(S.piston.t<1)anim=requestAnimationFrame(a);});}
+// ---------- TORSI
+function drawTorsi(){
+ const s=S.torsi;c.clearRect(0,0,W,H);
+ const tl=s.wl*s.rl,tr=s.wr*s.rr,target=Math.max(-0.22,Math.min(0.22,(tl-tr)*0.03));
+ s.ang+=(target-s.ang)*0.15;
+ const cx=W/2,cy=640,u=110;
+ c.fillStyle=B;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx-90,cy+260);c.lineTo(cx+90,cy+260);c.closePath();c.fill();
+ c.save();c.translate(cx,cy);c.rotate(-s.ang);
+ c.fillStyle=J;rr(-7*u,-14,14*u,28,14);c.fill();
+ for(let k=-6;k<=6;k++){c.fillStyle='#fff';c.fillRect(k*u-2,-10,4,20);if(k)txt(Math.abs(k),k*u,44,{s:22,c:'#fff'});}
+ const box=(x,w,col)=>{const h=40+w*18;c.fillStyle=col;rr(x-45,-14-h,90,h,10);c.fill();txt(w,x,-14-h/2,{c:'#fff',s:32,w:800});};
+ box(-s.rl*u,s.wl,B);box(s.rr*u,s.wr,'#2e7d4f');
+ c.restore();
+ c.fillStyle=K;c.beginPath();c.arc(cx,cy,16,0,7);c.fill();
+ const ok=tl===tr;
+ txt(ok?'Seimbang!':(tl>tr?'Miring ke kiri':'Miring ke kanan'),cx,150,{s:44,w:800,c:ok?'#2e8b3e':J});
+ side(`<div class="card"><div class="f">torsi kiri = berat × lengan</div><b class="big">${s.wl} × ${s.rl} = ${tl}</b></div>
+ <div class="card"><div class="f">torsi kanan = berat × lengan</div><b class="big">${s.wr} × ${s.rr} = ${tr}</b></div>
+ <div class="card o">${ok?'<span class="ok">Torsi kiri = torsi kanan, jungkat-jungkit seimbang.</span>':'Torsi tidak sama. Ubah berat atau lengan agar seimbang.'}</div>
+ <div class="card f">Dari sisi energi: jika miring sedikit, beban kiri turun ${s.rl} langkah dan beban kanan naik ${s.rr} langkah. Energi tinggi berubah ${s.wl}×${s.rl} − ${s.wr}×${s.rr} = ${tl-tr}. Seimbang berarti perubahan energinya nol.</div>`);
+ if(Math.abs(target-s.ang)>0.002){anim=requestAnimationFrame(draw);}
+}
+// ---------- DAYA
+function drawDaya(){
+ const s=S.daya;c.clearRect(0,0,W,H);
+ const cx=430,cy=560,R=110+s.r*70,tq=s.F*s.r,Wp=tq*2*22/7,P=Wp*s.n;
+ c.fillStyle='#dfe9f8';c.beginPath();c.arc(cx,cy,R+60,0,7);c.fill();
+ c.strokeStyle=B;c.lineWidth=6;c.setLineDash([12,10]);c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();c.setLineDash([]);
+ const a=s.ang,hx=cx+R*Math.cos(a),hy=cy+R*Math.sin(a);
+ c.strokeStyle=J;c.lineWidth=22;c.lineCap='round';c.beginPath();c.moveTo(cx,cy);c.lineTo(hx,hy);c.stroke();
+ c.fillStyle=K;c.beginPath();c.arc(cx,cy,22,0,7);c.fill();c.fillStyle=B;c.beginPath();c.arc(hx,hy,20,0,7);c.fill();
+ const tx=-Math.sin(a),ty=Math.cos(a);arrow(hx,hy,hx+tx*(60+s.F*12),hy+ty*(60+s.F*12),'#2e7d4f',9);
+ txt('lengan '+s.r,cx+R/2*Math.cos(a)+30*Math.sin(a),cy+R/2*Math.sin(a)-30*Math.cos(a),{s:24,c:J,w:700});
+ txt('putaran: '+s.turns,cx,cy+R+110,{s:28,w:700,c:G});
+ // power bars
+ const gx=950,gy=900,bwid=150;[['usaha satu putaran',Wp,B],['daya (tiap ketukan)',P,J]].forEach((d,i)=>{const h=Math.min(600,d[1]*3.2);c.fillStyle=d[2];rr(gx+i*260,gy-h,bwid,h,10);c.fill();txt(f(d[1]),gx+i*260+bwid/2,gy-h-28,{s:28,w:800});txt(d[0],gx+i*260+bwid/2,gy+34,{s:20,c:G});});
+ side(`<div class="card"><div class="f">torsi = gaya × lengan</div><b class="big">${s.F} × ${s.r} = ${tq}</b></div>
+ <div class="card"><div class="f">usaha satu putaran = torsi × 2π (π ≈ 22/7)</div><b class="big">${f(Wp)}</b> butir</div>
+ <div class="card o"><div class="f">daya = usaha satu putaran × putaran tiap ketukan</div><b class="big">${f(P)}</b> butir per ketukan</div>
+ <div class="card f">Satu putaran, ujung engkol menempuh keliling 2 × π × ${s.r} petak, jadi usahanya ${s.F} × 2π × ${s.r}.</div>`);}
+function dayaGo(){stopAnim();const s=S.daya,t0=performance.now(),a0=s.ang,dur=2400;anim=requestAnimationFrame(function a(t){const p=Math.min(1,(t-t0)/dur);s.ang=a0+p*2*Math.PI*s.n*2;if(p>=1){s.turns+=s.n*2;}draw();if(p<1)anim=requestAnimationFrame(a);});}
+// ---------- UI
+function stopAnim(){if(anim)cancelAnimationFrame(anim);anim=null;}
+function draw(){
+ $('sub').textContent=SUB[tab];
+ const s=S[tab];document.querySelectorAll('#c-'+tab+' span.v').forEach(e=>{const k=e.id.split('-')[1];e.textContent=f(s[k]);});
+ ({gaya:drawGaya,piston:drawPiston,torsi:drawTorsi,daya:drawDaya})[tab]();}
+const LIM={'g-x':null,'g-m':[1,4],'p-P':[1,6],'p-A':[1,9],'p-d':[1,4],'t-wl':[1,6],'t-rl':[1,6],'t-wr':[1,6],'t-rr':[1,6],'d-F':[1,10],'d-r':[1,3],'d-n':[1,4]};
+Object.keys(LIM).forEach(id=>{const [tb,k]=id.split('-');const key={g:'gaya',p:'piston',t:'torsi',d:'daya'}[tb];
+ [-1,1].forEach(dv=>{$(id+(dv<0?'-':'+')).onclick=()=>{const s=S[key];let lim=LIM[id];if(id==='g-x')lim=SYS[s.sys].X;s[k]=Math.max(lim[0],Math.min(lim[1],s[k]+dv));if(key==='piston')s.t=0;stopAnim();draw();};});});
+$('g-sys').onchange=e=>{S.gaya.sys=e.target.value;const X=SYS[S.gaya.sys].X;S.gaya.x=Math.max(X[0],Math.min(X[1],S.gaya.x));draw();};
+$('p-go').onclick=pistonGo;$('d-go').onclick=dayaGo;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{stopAnim();tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='c-'+tab));draw();});
+document.addEventListener('keydown',e=>e.stopPropagation());
+const fit=()=>{const s=Math.min(innerWidth/1280,innerHeight/720);$('stage').style.transform=`scale(${s})`;};
+addEventListener('resize',fit);fit();draw();
+}
+</script></body></html>

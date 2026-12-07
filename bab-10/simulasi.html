@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Laboratorium Cahaya</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:"Segoe UI",Roboto,system-ui,sans-serif;color:#16203a}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+h2{position:absolute;left:30px;top:14px;margin:0;font-size:30px;color:#1552a3;font-weight:800}
+.tabs{position:absolute;right:24px;top:16px;display:flex;gap:8px}
+.tabs button.on{background:#1552a3;border-color:#1552a3;color:#fff}
+.sub{position:absolute;left:32px;top:58px;font-size:18px;color:#3d4a66;width:1220px}
+canvas{position:absolute;left:30px;top:92px;width:820px;height:540px;background:#f4f8ff;border-radius:16px}
+.side{position:absolute;left:870px;top:92px;width:380px;height:540px;display:flex;flex-direction:column;gap:10px}
+.card{background:#eef6ff;border-radius:14px;padding:10px 16px;font-size:18px;line-height:1.4}
+.card.o{background:#fff3e6}.card.g{background:#e8f5e9}
+.card b.big{font-size:28px;color:#1552a3}
+.card .f{font-size:15px;color:#3d4a66}
+.row{display:flex;gap:10px}.row .card{flex:1}
+.ctrl{position:absolute;left:24px;right:24px;top:646px;height:62px;display:flex;align-items:center;gap:14px;background:#f4f7fc;border-radius:16px;padding:0 14px;font-size:17px}
+button{font-weight:700;font-size:17px;font-family:inherit;height:44px;padding:0 14px;border-radius:12px;border:2px solid #c9d6ec;background:#fff;color:#16203a;cursor:pointer}
+button.p{background:#1552a3;border-color:#1552a3;color:#fff}
+button.o{background:#f4812e;border-color:#f4812e;color:#fff}
+.st{display:flex;align-items:center;gap:4px}
+.st button{width:38px;padding:0}
+.st span.v{min-width:46px;text-align:center;font-weight:800;font-size:20px}
+.lb{font-size:15px;color:#3d4a66;line-height:1.1}
+.pane{display:none;gap:12px;align-items:center}.pane.on{display:flex}
+</style></head><body><div id="stage">
+<h2>Laboratorium Cahaya</h2>
+<div class="tabs"><button data-t="pantul" class="on">Pemantulan</button><button data-t="bias">Pembiasan</button><button data-t="lensa">Lensa</button><button data-t="celah">Celah Ganda</button></div>
+<div class="sub" id="sub"></div>
+<canvas id="cv" width="1640" height="1080"></canvas>
+<div class="side" id="side"></div>
+<div class="ctrl">
+ <div class="pane on" id="c-pantul">
+  <div class="st"><span class="lb">Titik pantul<br>(petak)</span><button id="p-x-">−</button><span class="v" id="p-x">1</span><button id="p-x+">+</button></div>
+  <span class="lb">Geser titik pantul dan cari jalan yang paling pendek.</span>
+ </div>
+ <div class="pane" id="c-bias">
+  <div class="st"><span class="lb">Titik masuk<br>(petak)</span><button id="b-x-">−</button><span class="v" id="b-x">2</span><button id="b-x+">+</button></div>
+  <button id="b-mat" class="p">Bahan bawah: AIR</button>
+  <span class="lb">Cari titik masuk yang waktunya paling singkat.</span>
+ </div>
+ <div class="pane" id="c-lensa">
+  <div class="st"><span class="lb">Jarak benda<br>(cm)</span><button id="l-s-">−</button><span class="v" id="l-s">30</span><button id="l-s+">+</button></div>
+  <div class="st"><span class="lb">Jarak fokus<br>(cm)</span><button id="l-f-">−</button><span class="v" id="l-f">10</span><button id="l-f+">+</button></div>
+  <button id="l-pg" class="p">Tampilkan: DIAGRAM SINAR</button>
+ </div>
+ <div class="pane" id="c-celah">
+  <button id="c-w" class="o">Warna: MERAH</button>
+  <div class="st"><span class="lb">Jarak celah<br>(mm)</span><button id="c-d-">−</button><span class="v" id="c-d">0,25</span><button id="c-d+">+</button></div>
+  <button id="c-n" class="p">Celah: DUA</button>
+ </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),W=1640,H=1080;
+const B='#1552a3',J='#f4812e',K='#ffdc59',T='#16203a',G='#3d4a66',HJ='#2e8b3e';
+const f=(n,d=2)=>{const p=Math.pow(10,d);const r=Math.round(Math.abs(n)*p)/p;return (n<0&&r>0?'−':'')+r.toString().replace('.',',');};
+let tab='pantul';
+function txt(s,x,y,o={}){c.font=`${o.w||600} ${o.s||26}px Segoe UI,Roboto,sans-serif`;c.fillStyle=o.c||T;c.textAlign=o.a||'center';c.textBaseline=o.b||'middle';c.fillText(s,x,y);}
+function line(x1,y1,x2,y2,col,w,dash){c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([]);}
+function arrow(x1,y1,x2,y2,col,w){line(x1,y1,x2,y2,col,w);const a=Math.atan2(y2-y1,x2-x1),h=10+w*2;c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));c.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));c.fill();}
+function dot(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill();}
+function side(h){$('side').innerHTML=h;}
+function clear(){c.clearRect(0,0,W,H);}
+const deg=r=>Math.round(r*180/Math.PI);
+// ============ PEMANTULAN (A,B 3 petak dari cermin, terpisah 8)
+const PT={x:1};
+function drawPantul(){clear();const s=160,ox=180,oy=800,X=x=>ox+x*s,Y=y=>oy-y*s;
+ c.fillStyle='#cfe0f7';c.fillRect(X(-0.5),oy,9*s,30);line(X(-0.5),oy,X(8.5),oy,B,6);txt('cermin',X(8.3),oy+60,{s:24,c:B});
+ for(let i=0;i<=8;i++){line(X(i),oy-10,X(i),oy+10,G,2);txt(i,X(i),oy+52,{s:22,c:G});}
+ const x=PT.x,L=Math.hypot(x,3)+Math.hypot(8-x,3);
+ for(let i=0;i<=8;i++){if(i!==x){c.globalAlpha=0.15;line(X(0),Y(3),X(i),Y(0),G,3);line(X(i),Y(0),X(8),Y(3),G,3);c.globalAlpha=1;}}
+ line(X(x),Y(0),X(x),Y(3.3),G,2,[10,8]);
+ arrow(X(0),Y(3),X(x),Y(0),J,6);arrow(X(x),Y(0),X(8),Y(3),J,6);
+ dot(X(0),Y(3),16,B);dot(X(8),Y(3),16,B);txt('A',X(0),Y(3)-36,{s:30,w:800,c:B});txt('B',X(8),Y(3)-36,{s:30,w:800,c:B});
+ const a1=deg(Math.atan2(x,3)),a2=deg(Math.atan2(8-x,3));
+ const best=x===4;
+ side(`<div class="row"><div class="card"><div class="f">panjang jalan</div><b class="big">${f(L)} petak</b></div></div>
+ <div class="row"><div class="card"><div class="f">sudut datang</div><b class="big">${a1}°</b></div><div class="card"><div class="f">sudut pantul</div><b class="big">${a2}°</b></div></div>
+ <div class="card ${best?'g':'o'}">${best?'<b>Jalan terpendek!</b> Di titik 4 sudut datang sama dengan sudut pantul.':'Belum yang terpendek. Bandingkan sudut datang dan sudut pantul.'}</div>
+ <div class="card f">Garis putus-putus adalah garis normal. Garis abu-abu tipis: jalan-jalan lain yang mungkin.</div>`);}
+// ============ PEMBIASAN (Fermat): A 3 di atas, B 4 di bawah, terpisah 8
+const BS={x:2,kaca:false};
+function drawBias(){clear();const s=130,ox=260,oy=440,X=x=>ox+x*s,Y=y=>oy-y*s;
+ const v1=2,v2=BS.kaca?4/3:1;
+ c.fillStyle='#fff8cc';c.fillRect(X(-0.6),Y(3.4),9.4*s,3.4*s);c.fillStyle=BS.kaca?'#d9e8f7':'#bcd6f3';c.fillRect(X(-0.6),oy,9.4*s,4.3*s);
+ txt(`atas: ${f(v1)} petak/ketukan`,X(5.8),Y(3),{s:24,c:G});txt(`${BS.kaca?'kaca':'air'}: ${f(v2)} petak/ketukan`,X(2),Y(-3.3),{s:24,c:B});
+ line(X(-0.6),oy,X(8.8),oy,B,4);for(let i=0;i<=8;i++){line(X(i),oy-8,X(i),oy+8,T,2);txt(i,X(i),oy-26,{s:20,c:G});}
+ const t=x=>Math.hypot(x,3)/v1+Math.hypot(8-x,4)/v2;
+ let bx=0;for(let i=0;i<=80;i++){const xx=i/10;if(t(xx)<t(bx))bx=xx;}
+ line(X(0),Y(3),X(8),Y(-4),'#8a96ad',3,[10,8]);
+ const x=BS.x;arrow(X(0),Y(3),X(x),Y(0),J,6);arrow(X(x),Y(0),X(8),Y(-4),J,6);line(X(x),Y(1.2),X(x),Y(-1.2),G,2,[8,6]);
+ dot(X(0),Y(3),16,B);dot(X(8),Y(-4),16,J);txt('A',X(0)-34,Y(3),{s:30,w:800,c:B});txt('B',X(8)+34,Y(-4),{s:30,w:800,c:J});
+ // tabel waktu
+ let rows='';for(let i=0;i<=8;i++)rows+=`<span style="display:inline-block;width:34px;text-align:center;${i===x?'font-weight:800;color:#f4812e':''}">${i}</span>`;
+ let tv='';for(let i=0;i<=8;i++)tv+=`<span style="display:inline-block;width:34px;text-align:center;font-size:13px;${i===x?'font-weight:800;color:#f4812e':''}">${f(t(i),1)}</span>`;
+ const s1=x/Math.hypot(x,3),s2=(8-x)/Math.hypot(8-x,4),ibest=[...Array(9).keys()].reduce((a,b)=>t(b)<t(a)?b:a,0);
+ side(`<div class="row"><div class="card"><div class="f">waktu tempuh</div><b class="big">${f(t(x))}</b> ketukan</div></div>
+ <div class="card"><div class="f">titik masuk dan waktunya</div>${rows}<br>${tv}</div>
+ <div class="card ${x===ibest?'g':'o'}">${x===ibest?`<b>Jalan tercepat!</b> Membelok di garis batas, tidak lurus.`:'Coba titik lain. Garis abu-abu adalah jalan terpendek, belum tentu tercepat.'}</div>
+ <div class="card f">Sudut datang ${deg(Math.asin(s1))}°, sudut bias ${deg(Math.asin(s2))}°. Masuk ke bahan lambat, sinar membelok mendekati garis normal.</div>`);}
+// ============ LENSA
+const LS={s:30,f:10,peta:false};
+function drawLensa(){clear();const {s,f:F}=LS,sc=14,ox=820,oy=440,X=x=>ox+x*sc,Y=y=>oy-y*sc;
+ const sp=1/(1/F-1/s),m=-sp/s,h=8,hi=m*h;
+ if(LS.peta){drawPeta();return;}
+ line(X(-56),oy,X(56),oy,'#9aa8c2',2);
+ c.strokeStyle=B;c.lineWidth=5;c.beginPath();c.ellipse(ox,oy,18,250,0,0,7);c.stroke();
+ dot(X(F),oy,9,T);dot(X(-F),oy,9,T);txt('F',X(F),oy+30,{s:22});txt('F',X(-F),oy+30,{s:22});
+ arrow(X(-s),oy,X(-s),Y(h),T,7);txt('benda',X(-s),Y(h)-26,{s:22,c:G});
+ const finite=isFinite(sp)&&Math.abs(sp)<400;
+ // sinar 1: sejajar lalu lewat F
+ line(X(-s),Y(h),ox,Y(h),J,4);
+ const ext=(x0,y0,x1,y1,L)=>{const dx=x1-x0,dy=y1-y0,k=L/Math.hypot(dx,dy);return [x0+dx*k,y0+dy*k];};
+ let e=ext(ox,Y(h),X(F),oy,1100);line(ox,Y(h),e[0],e[1],J,4);
+ // sinar 2: lewat pusat
+ e=ext(X(-s),Y(h),ox,oy,1500);line(X(-s),Y(h),e[0],e[1],'#6b8fd6',4);
+ // sinar 3: lewat F depan lalu sejajar
+ if(s!==F){const yl=h*(0-(-s))/((-F)-(-s))*0;const slope=(0-h)/((-F)-(-s));const yAt0=h+slope*(0-(-s));line(X(-s),Y(h),ox,Y(yAt0),HJ,4);line(ox,Y(yAt0),X(56),Y(yAt0),HJ,4);}
+ let sifat='';
+ if(finite&&sp>0){arrow(X(sp),oy,X(sp),Y(hi),J,7);txt('bayangan',X(sp),Y(hi)+(hi<0?28:-28),{s:22,c:J});sifat=`nyata, ${hi<0?'terbalik':'tegak'}, ${Math.abs(m)>1.001?'diperbesar':Math.abs(m)<0.999?'diperkecil':'sama besar'}`;}
+ else if(finite&&sp<0){c.globalAlpha=0.6;arrow(X(sp),oy,X(sp),Y(hi),J,7);c.globalAlpha=1;
+  // perpanjangan maya
+  line(ox,Y(h),X(sp),Y(hi),J,2,[8,8]);line(X(-s),Y(h),X(sp),Y(hi),'#6b8fd6',2,[8,8]);
+  txt('bayangan maya',X(sp),Y(hi)-28,{s:22,c:J});sifat=`maya, tegak, diperbesar ${f(Math.abs(m),1)} kali`;}
+ else sifat='tidak terbentuk (sinar keluar sejajar)';
+ side(`<div class="row"><div class="card"><div class="f">jarak bayangan</div><b class="big">${finite?f(Math.abs(sp),1)+' cm':'—'}</b></div><div class="card"><div class="f">perbesaran</div><b class="big">${finite?f(Math.abs(m),2)+'×':'—'}</b></div></div>
+ <div class="card"><b>Sifat bayangan:</b> ${sifat}${finite&&sp<0?' (di depan lensa)':''}</div>
+ <div class="card o">1 ÷ ${F} = 1 ÷ ${s} + 1 ÷ jarak bayangan<br>${finite?'jarak bayangan = '+f(sp,1)+' cm'+(sp<0?' (tanda − berarti maya)':''):''}</div>
+ <div class="card f">Jingga: sinar sejajar lewat F. Biru: sinar lewat pusat. Hijau: sinar lewat F depan lalu sejajar.</div>`);}
+function drawPeta(){const F=LS.f/2.5;const px=820,py=470,sx=110,sy=440;
+ const ys=[-2,-1,0,1,2];
+ c.fillStyle='#eef6ff';c.fillRect(px-380,py-300,760,600);
+ for(let g=-3;g<=3;g++){line(px+g*sx,py-300,px+g*sx,py+300,'#d6e2f5',1);}
+ arrow(px-380,py,px+400,py,B,3);arrow(px,py+300,px,py-320,B,3);txt('tinggi',px+380,py+30,{s:22,c:B,a:'right'});txt('arah',px+14,py-300,{s:22,c:B,a:'left'});
+ const pts=(fn,col,lab)=>{c.strokeStyle=col;c.lineWidth=5;c.beginPath();ys.forEach((y,i)=>{const [a,b]=fn(y);const X=px+a*sx,Y=py-b*sy;i?c.lineTo(X,Y):c.moveTo(X,Y);});c.stroke();ys.forEach(y=>{const [a,b]=fn(y);dot(px+a*sx,py-b*sy,10,col);});};
+ pts(y=>[y,0],J);pts(y=>[y,-y/F],HJ);pts(y=>[y+F*(-y/F),-y/F],B);
+ side(`<div class="card"><b>Peta Gerak lima sinar</b><br>Jingga: sebelum lensa (arah 0).<br>Hijau: sesudah lensa, arah = arah − tinggi ÷ fokus.<br>Biru: setelah maju sejauh fokus, semua tinggi 0.</div>
+ <div class="card o">Fokus ${f(F,1)} petak: sinar tinggi 2 mendapat arah ${f(-2/F,2)}.</div>
+ <div class="card f">Luas daerah yang ditempati sinar di Peta Gerak tidak berubah: lensa memiringkan garis, ruang kosong menegakkannya.</div>`);}
+// ============ CELAH GANDA
+const CW=[['MERAH',650,'#e53935'],['HIJAU',530,'#2e9e44'],['BIRU',450,'#2f5fe0']];
+const CG={w:0,d:0.25,dua:true};
+function drawCelah(){clear();const [nm,lam,col]=CW[CG.w],L=2,d=CG.d*1e-3,a=0.05e-3,sp=lam*1e-9*L/d*1000;
+ // skema
+ const sx=180,sy=330;c.fillStyle=B;c.fillRect(sx,sy-250,16,500);
+ const holes=CG.dua?[-20,20]:[0];c.fillStyle='#fff';holes.forEach(h=>c.fillRect(sx,sy+h*CG.d/0.25-6,16,12));
+ c.globalAlpha=0.5;for(let r=40;r<600;r+=22){holes.forEach(h=>{c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.arc(sx+16,sy+h*CG.d/0.25,r,-0.7,0.7);c.stroke();});}c.globalAlpha=1;
+ line(sx+16,sy,780,sy,'#9aa8c2',1,[6,6]);
+ // layar & pola intensitas (posisi y dalam mm)
+ const lx=820,mmpx=24;c.fillStyle='#111';c.fillRect(lx,sy-250,70,500);
+ const I=y=>{const th=y/1000/L;const be=Math.PI*a*th/(lam*1e-9);const env=be===0?1:Math.pow(Math.sin(be)/be,2);return CG.dua?env*Math.pow(Math.cos(Math.PI*d*th/(lam*1e-9)),2):env;};
+ for(let py=-250;py<=250;py+=2){const y=py/mmpx;c.globalAlpha=I(y);c.fillStyle=col;c.fillRect(lx,sy+py,70,2);}c.globalAlpha=1;
+ // grafik
+ c.strokeStyle=col;c.lineWidth=4;c.beginPath();for(let py=-250;py<=250;py+=2){const y=py/mmpx,X=930+I(y)*560;py>-250?c.lineTo(X,sy+py):c.moveTo(X,sy+py);}c.stroke();
+ line(930,sy-250,930,sy+250,G,2);txt('terang',1490,sy-270,{s:20,c:G});
+ txt('layar 2 m dari celah',lx+35,sy+290,{s:22,c:G});txt(CG.dua?'dua celah':'satu celah',sx+8,sy+290,{s:22,c:G});
+ // skala mm
+ for(let k=-10;k<=10;k+=5){line(lx-14,sy-k*mmpx,lx,sy-k*mmpx,G,2);txt(k+' mm',lx-20,sy-k*mmpx,{s:18,c:G,a:'right'});}
+ side(`<div class="row"><div class="card"><div class="f">panjang gelombang</div><b class="big">${lam} nm</b></div><div class="card"><div class="f">jarak antarterang</div><b class="big">${CG.dua?f(sp,1)+' mm':'—'}</b></div></div>
+ <div class="card">${CG.dua?'Puncak bertemu puncak → <b>terang</b>. Puncak bertemu lembah → <b>gelap</b>.':'Satu celah: hanya satu pita terang lebar. Tidak ada pola terang-gelap yang rapat.'}</div>
+ <div class="card o">Cahaya merah (gelombang panjang) membuat pita lebih renggang daripada biru. Celah yang lebih rapat juga membuat pita lebih renggang.</div>
+ <div class="card f">Jarak antarterang ≈ panjang gelombang × jarak layar ÷ jarak celah.</div>`);}
+// ============ UI
+const SUB={pantul:'Sinar dari A dipantulkan cermin ke B. Cahaya memilih jalan yang paling pendek (Heron).',
+ bias:'Dari A di atas ke B di bawah garis batas. Cahaya memilih jalan yang paling cepat (Fermat).',
+ lensa:'Ubah jarak benda dan jarak fokus lensa cembung. Lihat juga Peta Gerak sinarnya.',
+ celah:'Cahaya melewati dua celah sempit. Gelombangnya berpadu dan membentuk garis terang-gelap.'};
+function vals(){$('p-x').textContent=PT.x;$('b-x').textContent=BS.x;$('l-s').textContent=LS.s;$('l-f').textContent=LS.f;$('c-d').textContent=f(CG.d,2);}
+function draw(){$('sub').textContent=SUB[tab];vals();({pantul:drawPantul,bias:drawBias,lensa:drawLensa,celah:drawCelah})[tab]();}
+const SET={'p-x':[PT,'x',1,0,8],'b-x':[BS,'x',1,0,8],'l-s':[LS,'s',2,4,50],'l-f':[LS,'f',2,4,20],'c-d':[CG,'d',0.05,0.1,0.5]};
+for(const id in SET){const [o,k,st,lo,hi]=SET[id];[-1,1].forEach(dd=>{$(id+(dd<0?'-':'+')).onclick=()=>{o[k]=Math.max(lo,Math.min(hi,Math.round((o[k]+dd*st)*100)/100));draw();};});}
+$('b-mat').onclick=()=>{BS.kaca=!BS.kaca;$('b-mat').textContent='Bahan bawah: '+(BS.kaca?'KACA':'AIR');draw();};
+$('l-pg').onclick=()=>{LS.peta=!LS.peta;$('l-pg').textContent='Tampilkan: '+(LS.peta?'PETA GERAK':'DIAGRAM SINAR');draw();};
+$('c-w').onclick=()=>{CG.w=(CG.w+1)%3;$('c-w').textContent='Warna: '+CW[CG.w][0];draw();};
+$('c-n').onclick=()=>{CG.dua=!CG.dua;$('c-n').textContent='Celah: '+(CG.dua?'DUA':'SATU');draw();};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='c-'+tab));draw();});
+document.addEventListener('keydown',e=>e.stopPropagation());
+const fit=()=>{const s=Math.min(innerWidth/1280,innerHeight/720);$('stage').style.transform=`scale(${s})`;};
+addEventListener('resize',fit);fit();draw();
+}
+</script></body></html>

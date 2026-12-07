@@ -1,0 +1,28 @@
+SITUS PENDAMPING BUKU FISIKA DASAR - PANDUAN GITHUB PAGES
+
+Alamat yang tercetak pada kode QR buku siswa:
+  https://alwihasanesia.github.io/fisika-dasar/bab-01/ ... /bab-12/
+
+Agar kode QR berfungsi, akun dan repositorinya harus bernama persis:
+  akun            : alwihasanesia
+  repositori      : fisika-dasar  (publik)
+Jika memakai nama lain, kode QR di buku perlu dibuat ulang.
+
+Langkah singkat:
+1. Buat akun GitHub, lalu buat Organization bernama "smkit-alkasyaf" (paket Free).
+2. Di organisasi itu buat repositori publik bernama "fisika-dasar".
+3. Unggah SELURUH isi folder situs ini (bukan foldernya) ke repositori.
+   Cara termudah: hubungkan GitHub ke Claude agar Claude yang mengunggah.
+   Lewat browser, unggahan dibatasi 100 file dan 25 MB per file per kali unggah;
+   semua file di sini di bawah 25 MB.
+4. Settings > Pages > Source: "Deploy from a branch", Branch: main, folder: / (root) > Save.
+5. Tunggu 1-2 menit, lalu buka https://alwihasanesia.github.io/fisika-dasar/
+
+Isi folder:
+  index.html            beranda
+  bab-01 ... bab-12     halaman bab (presentasi.html, simulasi.html)
+  unduh/                buku siswa versi layar (PDF)
+  assets/               gaya, skrip, gambar
+  .nojekyll             agar GitHub tidak memproses ulang file
+  404.html              halaman jika alamat salah
+Buku guru dan kunci jawaban sengaja TIDAK disertakan.

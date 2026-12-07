@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Laboratorium Gelombang</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:"Segoe UI",Roboto,system-ui,sans-serif;color:#16203a}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+h2{position:absolute;left:30px;top:14px;margin:0;font-size:32px;color:#1552a3;font-weight:800}
+.tabs{position:absolute;right:24px;top:16px;display:flex;gap:8px}
+.tabs button.on{background:#1552a3;border-color:#1552a3;color:#fff}
+.sub{position:absolute;left:32px;top:58px;font-size:18px;color:#3d4a66;width:1220px}
+canvas{position:absolute;left:30px;top:92px;width:820px;height:540px;background:#f4f8ff;border-radius:16px}
+.side{position:absolute;left:870px;top:92px;width:380px;height:540px;display:flex;flex-direction:column;gap:10px}
+.card{background:#eef6ff;border-radius:14px;padding:12px 16px;font-size:18px;line-height:1.45}
+.card.o{background:#fff3e6}
+.card b.big{font-size:30px;color:#1552a3}
+.card .f{font-size:16px;color:#3d4a66}
+.ok{color:#2e8b3e;font-weight:800}
+.ctrl{position:absolute;left:24px;right:24px;top:646px;height:62px;display:flex;align-items:center;gap:14px;background:#f4f7fc;border-radius:16px;padding:0 14px;font-size:17px}
+button,select{font-weight:700;font-size:17px;font-family:inherit;height:44px;padding:0 14px;border-radius:12px;border:2px solid #c9d6ec;background:#fff;color:#16203a;cursor:pointer}
+button.p{background:#1552a3;border-color:#1552a3;color:#fff}
+button.o{background:#f4812e;border-color:#f4812e;color:#fff}
+.st{display:flex;align-items:center;gap:4px}
+.st button{width:38px;padding:0}
+.st span.v{min-width:44px;text-align:center;font-weight:800;font-size:20px}
+.lb{font-size:15px;color:#3d4a66;line-height:1.1}
+.pane{display:none;gap:14px;align-items:center}.pane.on{display:flex}
+</style></head><body><div id="stage">
+<h2>Laboratorium Gelombang</h2>
+<div class="tabs"><button data-t="getar" class="on">Getaran</button><button data-t="rantai">Rantai Manik</button><button data-t="gel">Gelombang</button><button data-t="gema">Gema</button><button data-t="dop">Doppler</button><button data-t="riak">Riak</button></div>
+<div class="sub" id="sub"></div>
+<canvas id="cv" width="1640" height="1080"></canvas>
+<div class="side" id="side"></div>
+<div class="ctrl">
+ <div class="pane on" id="c-getar">
+  <div class="st"><span class="lb">Panjang<br>tali (cm)</span><button id="g-L-">−</button><span class="v" id="g-L">100</span><button id="g-L+">+</button></div>
+  <div class="st"><span class="lb">Simpangan<br>awal (°)</span><button id="g-A-">−</button><span class="v" id="g-A">10</span><button id="g-A+">+</button></div>
+  <button class="o" id="g-go">Lepaskan</button><button id="g-re">Ulang</button>
+ </div>
+ <div class="pane" id="c-rantai">
+  <select id="r-mode"><option value="maju">Benjolan berjalan</option><option value="tarik">Tarik satu manik</option></select>
+  <div class="st"><span class="lb">Massa<br>manik</span><button id="r-m-">−</button><span class="v" id="r-m">1</span><button id="r-m+">+</button></div>
+  <button class="p" id="r-step">Ketukan +1</button><button class="o" id="r-play">Main</button><button id="r-re">Ulang</button>
+ </div>
+ <div class="pane" id="c-gel">
+  <select id="w-type"><option value="t">Transversal</option><option value="l">Longitudinal</option></select>
+  <div class="st"><span class="lb">Frekuensi<br>(Hz)</span><button id="w-f-">−</button><span class="v" id="w-f">1</span><button id="w-f+">+</button></div>
+  <div class="st"><span class="lb">Amplitudo</span><button id="w-A-">−</button><span class="v" id="w-A">2</span><button id="w-A+">+</button></div>
+  <button class="o" id="w-go">Jeda</button><button id="w-re">Ulang</button>
+ </div>
+ <div class="pane" id="c-riak">
+  <select id="k-mode"><option value="satu">Satu sumber</option><option value="dua">Dua sumber</option><option value="celah">Celah</option></select>
+  <div class="st"><span class="lb">Panjang<br>gelombang</span><button id="k-L-">−</button><span class="v" id="k-L">16</span><button id="k-L+">+</button></div>
+  <div class="st"><span class="lb" id="k-dlab">Jarak<br>sumber</span><button id="k-d-">−</button><span class="v" id="k-d">2</span><button id="k-d+">+</button></div>
+  <button class="o" id="k-go">Jeda</button>
+ </div>
+ <div class="pane" id="c-dop">
+  <div class="st"><span class="lb">Cepat sumber<br>(m/s)</span><button id="d-u-">−</button><span class="v" id="d-u">68</span><button id="d-u+">+</button></div>
+  <button class="o" id="d-go">Jeda</button><button class="p" id="d-snd">Dengar sumber lewat</button><button id="d-re">Ulang</button>
+ </div>
+ <div class="pane" id="c-gema">
+  <div class="st"><span class="lb">Jarak<br>tebing (m)</span><button id="e-d-">−</button><span class="v" id="e-d">340</span><button id="e-d+">+</button></div>
+  <select id="e-med"><option value="340">Udara (340 m/s)</option><option value="1500">Air (1500 m/s)</option></select>
+  <button class="o" id="e-go">Teriak!</button>
+ </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),W=1640,H=1080;
+const B='#1552a3',J='#f4812e',K='#ffdc59',T='#16203a',G='#3d4a66',LB='#dfe9f8';
+const f=(n,d=1)=>{const p=Math.pow(10,d);return (n<0?'−':'')+(Math.round(Math.abs(n)*p)/p).toString().replace('.',',');};
+let tab='getar',anim=null;
+function txt(s,x,y,o={}){c.font=`${o.w||600} ${o.s||26}px Segoe UI,Roboto,sans-serif`;c.fillStyle=o.c||T;c.textAlign=o.a||'center';c.textBaseline=o.b||'middle';c.fillText(s,x,y);}
+function rr(x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);}
+function line(x1,y1,x2,y2,col,w){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();}
+function dot(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill();}
+function side(h){$('side').innerHTML=h;}
+function stopAnim(){if(anim)cancelAnimationFrame(anim);anim=null;}
+const SUB={getar:'Ayunan bergetar bolak-balik. Ukur periode dan frekuensinya, lalu lihat titik keadaannya berputar di Peta Gerak.',
+rantai:'Resep Rantai: dorongan = simpangan kiri + simpangan kanan − 2 × simpangan sendiri. Ikuti benjolannya ketukan demi ketukan.',
+gel:'Sumber di kiri bergetar terus. Manik merah hanya bergetar di tempatnya; gelombangnya yang merambat ke kanan.',
+gema:'Bunyi merambat ke tebing, memantul, lalu kembali. Jarak tebing = cepat rambat × waktu ÷ 2.',
+dop:'Sirene 720 Hz bergerak ke kanan. Setiap lingkaran adalah satu puncak bunyi yang menyebar dari tempat ia dikirim. Bunyi merambat 340 m/s.',
+riak:'Kolam riak dilihat dari atas. Terang = puncak, gelap = lembah. Setiap titik muka gelombang menjadi sumber riak kecil (Prinsip Huygens).'};
+// ================= GETARAN
+const P={L:100,A:10,on:false,t:0,n:0,last:0};
+function drawGetar(){c.clearRect(0,0,W,H);
+ const L=P.L/100,g=9.8,Tp=2*Math.PI*Math.sqrt(L/g),th0=P.A*Math.PI/180;
+ const th=P.on?th0*Math.cos(2*Math.PI*P.t/Tp):th0, om=P.on?-th0*2*Math.PI/Tp*Math.sin(2*Math.PI*P.t/Tp):0;
+ const px=480,py=110,len=160+P.L*3.2;
+ line(200,py,760,py,B,14);
+ const bx=px+len*Math.sin(th),by=py+len*Math.cos(th);
+ c.setLineDash([8,10]);line(px,py,px,py+len+40,'#9fb3d6',3);c.setLineDash([]);
+ c.strokeStyle='#9fb3d6';c.lineWidth=3;c.beginPath();c.arc(px,py,len,Math.PI/2-th0,Math.PI/2+th0);c.stroke();
+ line(px,py,bx,by,T,4);dot(bx,by,34,J);dot(px,py,10,B);
+ // Peta Gerak
+ const cx=1250,cy=520,R=260;rr(950,140,600,760,24);c.fillStyle='#fff';c.fill();
+ txt('Peta Gerak',cx,180,{s:30,w:800,c:B});line(cx-R-30,cy,cx+R+30,cy,G,3);line(cx,cy-R-30,cx,cy+R+30,G,3);
+ txt('simpangan',cx+R-10,cy+30,{s:22,c:G});txt('kecepatan',cx+70,cy-R-20,{s:22,c:G});
+ c.strokeStyle=B;c.lineWidth=3;c.setLineDash([6,8]);c.beginPath();c.arc(cx,cy,R*0.85,0,7);c.stroke();c.setLineDash([]);
+ const sx=th/th0||0,sv=P.on?om/(th0*2*Math.PI/Tp):0;dot(cx+sx*R*0.85,cy-sv*R*0.85,18,J);
+ txt('Satu getaran = satu putaran',cx,860,{s:24,c:G});
+ side(`<div class="card"><div class="f">periode (waktu satu getaran)</div><b class="big">${f(Tp,2)} s</b></div>
+ <div class="card"><div class="f">frekuensi = 1 ÷ periode</div><b class="big">${f(1/Tp,2)} Hz</b></div>
+ <div class="card o">Waktu: <b>${f(P.t,1)} s</b><br>Getaran penuh: <b>${Math.floor(P.t/Tp+1e-9)}</b></div>
+ <div class="card f">Tali empat kali lebih panjang membuat periode dua kali lebih lama. Simpangan awal hampir tidak mengubah periode, selama simpangannya kecil.</div>`);}
+function getarGo(){stopAnim();P.on=true;P.t=0;let t0=performance.now();anim=requestAnimationFrame(function a(t){P.t=(t-t0)/1000;drawGetar();anim=requestAnimationFrame(a);});}
+// ================= RANTAI
+const NM=15;const R6={m:1,mode:'maju',y:[],v:[],k:0,play:false,last:0};
+function rantaiInit(){R6.y=Array(NM+2).fill(0);R6.v=Array(NM+2).fill(0);R6.k=0;
+ if(R6.mode==='maju'){R6.y[2]=2;R6.v[2]=2;R6.v[1]=-2;}else{R6.y[8]=3;}
+ drawRantai();}
+function dor(i){return (R6.y[i-1]+R6.y[i+1]-2*R6.y[i])/R6.m;}
+function rantaiStep(){const d=R6.y.map((_,i)=>(i==0||i==NM+1)?0:dor(i));for(let i=1;i<=NM;i++){R6.v[i]+=d[i];R6.y[i]+=R6.v[i];}R6.k++;drawRantai();}
+function drawRantai(){c.clearRect(0,0,W,H);
+ const x0=110,dx=(W-220)/(NM+1),cy=430,sc=70;
+ c.fillStyle='#c9d6ec';c.fillRect(x0-30,cy-260,26,520);c.fillRect(x0+dx*(NM+1)+4,cy-260,26,520);
+ c.setLineDash([8,10]);line(x0,cy,x0+dx*(NM+1),cy,'#9fb3d6',3);c.setLineDash([]);
+ c.strokeStyle=J;c.lineWidth=5;c.beginPath();for(let i=0;i<=NM+1;i++){const X=x0+i*dx,Y=cy-R6.y[i]*sc;i?c.lineTo(X,Y):c.moveTo(X,Y);}c.stroke();
+ for(let i=1;i<=NM;i++){dot(x0+i*dx,cy-R6.y[i]*sc,20+4*Math.sqrt(R6.m-1),B);txt(i,x0+i*dx,cy+300,{s:22,c:G});}
+ txt('nomor manik',W/2,cy+340,{s:22,c:G});
+ // table
+ const rows=[['simpangan',i=>R6.y[i]],['kecepatan datang',i=>R6.v[i]],['dorongan',i=>dor(i)]];
+ const tx=110,ty=820,cw=(W-220-230)/NM;
+ rows.forEach((r,j)=>{txt(r[0],tx,ty+j*58,{s:22,a:'left',c:G});for(let i=1;i<=NM;i++){const v=r[1](i);txt(Math.abs(v)<1e-9?'0':f(v),tx+230+(i-0.5)*cw,ty+j*58,{s:23,w:Math.abs(v)>1e-9?800:500,c:Math.abs(v)>1e-9?(j==2?J:B):'#9aa6bd'});}});
+ let E=0;for(let i=1;i<=NM;i++)E+=Math.abs(R6.y[i]);
+ side(`<div class="card"><div class="f">ketukan</div><b class="big">${R6.k}</b></div>
+ <div class="card o"><div class="f">Resep Rantai</div>1. dorongan = kiri + kanan − 2 × sendiri${R6.m>1?' (dibagi '+R6.m+')':''}<br>2. kecepatan pergi = datang + dorongan<br>3. simpangan baru = simpangan + kecepatan pergi</div>
+ <div class="card f">${R6.m==1?'Dengan massa 1, benjolan berpindah tepat 1 manik setiap ketukan dan memantul terbalik di dinding.':'Manik yang lebih berat membuat gelombang lebih lambat. Perhatikan riak kecil di belakang benjolan.'}</div>`);}
+function rantaiPlay(){R6.play=!R6.play;$('r-play').textContent=R6.play?'Jeda':'Main';stopAnim();if(!R6.play)return;let t0=0;anim=requestAnimationFrame(function a(t){if(t-t0>600){t0=t;rantaiStep();}anim=requestAnimationFrame(a);});}
+// ================= GELOMBANG
+const WV={type:'t',f:1,A:2,t:0,on:true};const VW=2,PXM=300; // 2 m/s, 300 px per meter
+function drawGel(){c.clearRect(0,0,W,H);
+ const x0=120,x1=W-80,cy=440,lam=VW/WV.f,Apx=WV.A*28,om=2*Math.PI*WV.f;
+ const disp=x=>{const xm=(x-x0)/PXM;const ta=WV.t-xm/VW;return ta<0?0:Math.sin(om*ta);};
+ c.setLineDash([8,10]);line(x0,cy,x1,cy,'#9fb3d6',3);c.setLineDash([]);
+ const n=Math.floor((x1-x0)/24);
+ if(WV.type==='t'){c.strokeStyle='#9fb3d6';c.lineWidth=3;c.beginPath();for(let i=0;i<=n;i++){const X=x0+i*24,Y=cy-Apx*disp(X);i?c.lineTo(X,Y):c.moveTo(X,Y);}c.stroke();
+  for(let i=0;i<=n;i++){const X=x0+i*24;dot(X,cy-Apx*disp(X),i==20?16:9,i==20?'#d62828':B);}}
+ else{for(let i=0;i<=n;i++){const X0=x0+i*24,X=X0+0.5*Apx*disp(X0);line(X,cy-140,X,cy+140,i==20?'#d62828':B,i==20?7:4);}}
+ // source
+ rr(30,cy-60-(WV.type==='t'?Apx*disp(x0):0),70,120,14);c.fillStyle=J;c.fill();txt('sumber',65,cy+190,{s:22,c:G});
+ // lambda marker on wave front region
+ const front=x0+WV.t*VW*PXM, Lp=lam*PXM;
+ if(front>x0+Lp+40){let xs=x0+Lp*Math.ceil(0.25*1)+0;
+  // find crest positions: disp max where om*(t - xm/v)= pi/2 + 2pi k
+  const ph=om*WV.t-Math.PI/2;let k=Math.floor(ph/(2*Math.PI));let xm=(ph-2*Math.PI*k)/om*VW;let X=x0+xm*PXM;
+  if(X+Lp<Math.min(front,x1)){const yA=WV.type==='t'?cy-Apx-60:cy-200;line(X,yA,X+Lp,yA,J,5);line(X,yA-14,X,yA+14,J,5);line(X+Lp,yA-14,X+Lp,yA+14,J,5);
+   txt('panjang gelombang '+f(lam,2)+' m',X+Lp/2,yA-30,{s:24,w:700,c:J});}}
+ line(x0,900,x0+PXM,900,G,4);txt('1 meter',x0+PXM/2,930,{s:22,c:G});
+ side(`<div class="card"><div class="f">cepat rambat (tetap untuk tali ini)</div><b class="big">${VW} m/s</b></div>
+ <div class="card"><div class="f">panjang gelombang = cepat rambat ÷ frekuensi</div><b class="big">${f(lam,2)} m</b></div>
+ <div class="card o">Periksa: ${f(lam,2)} × ${WV.f} = ${f(lam*WV.f,2)} m/s</div>
+ <div class="card f">${WV.type==='t'?'Transversal: manik bergetar naik-turun, tegak lurus arah rambat.':'Longitudinal: bagian-bagiannya bergetar maju-mundur, membentuk rapatan dan regangan.'}</div>`);}
+function gelLoop(){stopAnim();let last=performance.now();anim=requestAnimationFrame(function a(t){if(WV.on)WV.t+=(t-last)/1000*0.6;last=t;drawGel();anim=requestAnimationFrame(a);});}
+// ================= GEMA
+const E6={d:340,v:340,t:-1,res:null};
+function drawGema(){c.clearRect(0,0,W,H);
+ const x0=200,x1=1440,gy=760;
+ c.fillStyle='#e8f5e9';c.fillRect(0,gy,W,H-gy);c.fillStyle='#7c8db5';c.beginPath();c.moveTo(x1,gy);c.lineTo(x1+40,140);c.lineTo(W,120);c.lineTo(W,gy);c.fill();
+ // person
+ dot(x0,gy-210,34,'#f2c49b');c.fillStyle='#fff';rr(x0-40,gy-176,80,100,16);c.fill();c.strokeStyle=B;c.lineWidth=3;c.stroke();c.fillStyle=B;c.fillRect(x0-34,gy-76,26,76);c.fillRect(x0+8,gy-76,26,76);
+ const T6=2*E6.d/E6.v;
+ if(E6.t>=0){const tt=Math.min(E6.t,T6);const s=tt*E6.v;let pos,back=false;if(s<=E6.d){pos=s;}else{pos=2*E6.d-s;back=true;}
+  const X=x0+60+(x1-x0-60)*pos/E6.d;c.strokeStyle=back?B:J;c.lineWidth=7;for(let k=0;k<3;k++){c.beginPath();const xx=X+(back?k*22:-k*22);c.arc(back?xx+120:xx-120,gy-200,120,back?Math.PI*0.75:-Math.PI*0.25,back?Math.PI*1.25:Math.PI*0.25);c.stroke();}
+  txt('waktu: '+f(tt,2)+' s',W/2,90,{s:34,w:800,c:B});}
+ c.setLineDash([10,10]);line(x0,gy+60,x1,gy+60,G,3);c.setLineDash([]);txt(E6.d+' m',(x0+x1)/2,gy+95,{s:28,w:700,c:G});
+ const r=E6.res;
+ side(`<div class="card"><div class="f">cepat rambat bunyi</div><b class="big">${E6.v} m/s</b></div>
+ <div class="card o">${r?`Gema terdengar setelah <b>${f(r,2)} s</b>.<br>Jarak = ${E6.v} × ${f(r,2)} ÷ 2 = <b>${f(E6.v*r/2,0)} m</b>`:'Tekan <b>Teriak!</b> lalu tunggu gemanya.'}</div>
+ <div class="card f">Bunyi menempuh jalan pergi dan pulang, jadi jaraknya dibagi dua. Kelelawar dan kapal laut memakai cara yang sama.</div>`);}
+function gemaGo(){stopAnim();E6.t=0;E6.res=null;const T6=2*E6.d/E6.v,slow=Math.max(1,4/T6);let t0=performance.now();
+ anim=requestAnimationFrame(function a(t){E6.t=(t-t0)/1000/slow;if(E6.t>=T6){E6.t=T6;E6.res=T6;drawGema();anim=null;return;}drawGema();anim=requestAnimationFrame(a);});}
+// ================= RIAK (Huygens)
+const RK={mode:'satu',L:16,d:2,on:true,t:0,re:null,im:null,dirty:true};const GW=205,GH=135,CS=8;
+let rkImg=null;
+function rkBuild(){const k=2*Math.PI/RK.L,re=new Float32Array(GW*GH),im=new Float32Array(GW*GH);let src=[];const cy=GH/2;
+ if(RK.mode==='satu')src=[[40,cy]];
+ else if(RK.mode==='dua'){const h=RK.d*RK.L/2;src=[[40,cy-h],[40,cy+h]];}
+ else{const bx=60,w=RK.d*RK.L,n=Math.max(1,Math.round(w/2));for(let i=0;i<n;i++)src.push([bx,cy-w/2+(i+0.5)*w/n]);RK.bx=bx;RK.gap=w;}
+ RK.src=src;
+ for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){let a=0,b=0;const idx=y*GW+x;
+  if(RK.mode==='celah'&&x<RK.bx){a=Math.cos(k*x);b=Math.sin(k*x);}
+  else{const sc=RK.mode==='celah'?2.2/Math.sqrt(src.length):1;for(const [sx,sy] of src){const r=Math.hypot(x-sx,y-sy),am=sc*Math.min(1.6,3/Math.sqrt(r+1));const ph=k*(r+(RK.mode==='celah'?RK.bx:0));a+=am*Math.cos(ph);b+=am*Math.sin(ph);}}
+  re[idx]=a;im[idx]=b;}
+ RK.re=re;RK.im=im;RK.dirty=false;}
+function drawRiak(){if(RK.dirty)rkBuild();c.clearRect(0,0,W,H);
+ if(!rkImg)rkImg=c.createImageData(GW,GH);const om=RK.t,co=Math.cos(om),si=Math.sin(om),d=rkImg.data;
+ for(let i=0;i<GW*GH;i++){let v=RK.re[i]*co+RK.im[i]*si;v=Math.max(-1,Math.min(1,v));const tt=(v+1)/2;
+  d[4*i]=Math.round(20+235*tt*tt);d[4*i+1]=Math.round(60+180*tt);d[4*i+2]=Math.round(140+100*tt);d[4*i+3]=255;}
+ const off=document.createElement('canvas');off.width=GW;off.height=GH;off.getContext('2d').putImageData(rkImg,0,0);
+ c.imageSmoothingEnabled=true;c.drawImage(off,0,0,GW*CS,GH*CS);
+ if(RK.mode==='celah'){const x=RK.bx*CS,g1=(GH/2-RK.gap/2)*CS,g2=(GH/2+RK.gap/2)*CS;c.fillStyle='#16203a';c.fillRect(x-6,0,12,g1);c.fillRect(x-6,g2,12,H-g2);}
+ else RK.src.forEach(([x,y])=>dot(x*CS,y*CS,10,'#f4812e'));
+ const msg={satu:'Riak melingkar dari satu sumber. Lingkaran terang adalah <b>muka gelombang</b>; arah rambat selalu tegak lurus muka gelombang.',
+  dua:'Dua sumber bergetar bersamaan. Ada garis-garis tempat air hampir <b>diam</b> (puncak bertemu lembah) dan garis tempat air bergoyang <b>kuat</b>.',
+  celah:(RK.d<=1.5?'Celah <b>sempit</b>: hanya sedikit sumber riak kecil, sehingga gelombang menyebar melingkar ke balik dinding (<b>lenturan</b>).':'Celah <b>lebar</b>: banyak sumber riak kecil, sehingga gelombang di tengah tetap lurus dan lenturan hanya di tepi.')};
+ side(`<div class="card"><b>${{satu:'Satu sumber',dua:'Dua sumber',celah:'Celah'}[RK.mode]}</b><br>${msg[RK.mode]}</div>
+ <div class="card o"><b>Prinsip Huygens</b><br>Setiap titik muka gelombang menjadi sumber riak kecil. Muka gelombang berikutnya menyinggung semua riak kecil itu.</div>
+ <div class="card f">${RK.mode==='celah'?'Lebar celah = '+String(RK.d).replace('.',',')+' × panjang gelombang. Lenturan paling jelas jika lebar celah tidak jauh berbeda dengan panjang gelombang.':RK.mode==='dua'?'Jarak sumber = '+String(RK.d).replace('.',',')+' × panjang gelombang. Ubah jaraknya dan hitung garis air diam.':'Ubah panjang gelombang: riak makin rapat atau makin renggang.'}</div>`);}
+function riakLoop(){stopAnim();anim=requestAnimationFrame(function a(){if(RK.on)RK.t-=0.12;drawRiak();anim=requestAnimationFrame(a);});}
+
+// ================= DOPPLER
+const DP={u:68,on:true,t:0,x:0,last:0,rings:[],v:340,f:720};
+const DPV=170,DPT=0.45; // px per detik untuk bunyi, selang kirim puncak (s)
+function dopReset(){DP.t=0;DP.x=0;DP.last=-1;DP.rings=[];}
+dopReset();
+function dopStep(dt){DP.t+=dt;const sp=DPV*DP.u/DP.v;DP.x+=sp*dt;
+ if(DP.t-DP.last>=DPT||DP.last<0){DP.last=DP.t;DP.rings.push([DP.x,DP.t]);}
+ if(160+DP.x>W-120){dopReset();}
+ DP.rings=DP.rings.filter(r=>DPV*(DP.t-r[1])<1900);}
+function drawDop(){c.clearRect(0,0,W,H);const y0=520,x0=160;
+ c.fillStyle='#eef4fc';c.fillRect(0,y0+150,W,10);
+ c.save();c.beginPath();c.rect(0,40,W,H-160);c.clip();
+ DP.rings.forEach(r=>{const R=DPV*(DP.t-r[1]);if(R<2)return;c.strokeStyle=B;c.lineWidth=4;c.globalAlpha=Math.max(0.25,1-R/1900);c.beginPath();c.arc(x0+r[0],y0,R,0,7);c.stroke();});
+ c.globalAlpha=1;
+ const sx=x0+DP.x;
+ if(DP.u>DP.v){const a=Math.asin(DP.v/DP.u),L=1600;c.setLineDash([14,12]);line(sx,y0,sx-L*Math.cos(a),y0-L*Math.sin(a),J,5);line(sx,y0,sx-L*Math.cos(a),y0+L*Math.sin(a),J,5);c.setLineDash([]);}
+ c.restore();
+ c.fillStyle='#fff';rr(sx-46,y0-28,92,56,12);c.fill();c.strokeStyle=J;c.lineWidth=5;c.stroke();c.fillStyle='#e53935';c.fillRect(sx-6,y0-18,12,36);c.fillRect(sx-18,y0-6,36,12);
+ txt('ke kanan →',sx,y0-60,{s:24,w:700,c:J});
+ txt('pendengar di depan',W-170,y0+210,{s:24,w:700,c:B});txt('pendengar di belakang',170,y0+210,{s:24,w:700,c:B});
+ const fd=DP.u<DP.v?DP.f*DP.v/(DP.v-DP.u):null,fb=DP.f*DP.v/(DP.v+DP.u);
+ const km=Math.round(DP.u*3.6);
+ side(`<div class="card"><div class="f">cepat sumber</div><b class="big">${DP.u} m/s</b><div class="f">(${km} km/jam, ${f(DP.u/DP.v,2)} × cepat bunyi)</div></div>
+ <div class="card o"><div class="f">terdengar di depan</div>${fd?`<b class="big">${f(fd,0)} Hz</b><div class="f">720 × 340 ÷ (340 − ${DP.u})</div>`:`<b>${DP.u===DP.v?'Puncak bertumpuk menjadi dinding bunyi.':'Sumber lebih cepat dari bunyi: tidak ada bunyi yang sampai lebih dahulu. Kerucut (huruf V) membawa dentuman sonik.'}</b>`}</div>
+ <div class="card o"><div class="f">terdengar di belakang</div><b class="big">${f(fb,0)} Hz</b><div class="f">720 × 340 ÷ (340 + ${DP.u})</div></div>
+ <div class="card f">Sopir selalu mendengar 720 Hz. Yang berubah hanyalah seberapa sering puncak tiba di telinga pendengar.</div>`);}
+function dopLoop(){stopAnim();let last=performance.now();anim=requestAnimationFrame(function a(t){const dt=Math.min(0.05,(t-last)/1000);last=t;if(DP.on)dopStep(dt);drawDop();anim=requestAnimationFrame(a);});}
+let actx=null;
+function dopSound(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+ const u=Math.min(DP.u,DP.v-17),fd=DP.f*DP.v/(DP.v-u),fb=DP.f*DP.v/(DP.v+u),t=actx.currentTime;
+ const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';
+ o.frequency.setValueAtTime(fd,t);o.frequency.setValueAtTime(fd,t+1.2);o.frequency.linearRampToValueAtTime(fb,t+1.6);
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.12,t+1.2);g.gain.exponentialRampToValueAtTime(0.25,t+1.4);g.gain.exponentialRampToValueAtTime(0.0001,t+3.2);
+ o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+3.3);}
+// ================= UI
+function vals(){const m={'g-L':P.L,'g-A':P.A,'r-m':R6.m,'w-f':WV.f,'w-A':WV.A,'e-d':E6.d,'k-L':RK.L,'k-d':String(RK.d).replace('.',','),'d-u':DP.u};for(const k in m)$(k).textContent=m[k];}
+function draw(){$('sub').textContent=SUB[tab];vals();stopAnim();R6.play=false;$('r-play').textContent='Main';
+ if(tab==='getar'){P.on=false;P.t=0;drawGetar();}else if(tab==='rantai')drawRantai();else if(tab==='gel')gelLoop();else if(tab==='riak')riakLoop();else if(tab==='dop')dopLoop();else drawGema();}
+const SET={'g-L':[P,'L',25,25,200],'g-A':[P,'A',5,5,30],'r-m':[R6,'m',3,1,4],'w-f':[WV,'f',1,1,4],'w-A':[WV,'A',1,1,4],'e-d':[E6,'d',34,34,680],'k-L':[RK,'L',4,8,28],'k-d':[RK,'d',0.5,0.5,4],'d-u':[DP,'u',34,0,544]};
+for(const id in SET){const [o,k,st,lo,hi]=SET[id];[-1,1].forEach(d=>{$(id+(d<0?'-':'+')).onclick=()=>{o[k]=Math.max(lo,Math.min(hi,o[k]+d*st));if(o===R6)rantaiInit();if(o===WV)WV.t=0;if(o===E6){E6.t=-1;E6.res=null;}if(o===RK)RK.dirty=true;if(o===DP)dopReset();draw();};});}
+$('k-mode').onchange=e=>{RK.mode=e.target.value;RK.d=RK.mode==='celah'?1:2;$('k-dlab').innerHTML=RK.mode==='celah'?'Lebar<br>celah':'Jarak<br>sumber';RK.dirty=true;draw();};
+$('k-go').onclick=()=>{RK.on=!RK.on;$('k-go').textContent=RK.on?'Jeda':'Lanjut';};
+$('g-go').onclick=getarGo;$('g-re').onclick=()=>{stopAnim();P.on=false;P.t=0;drawGetar();};
+$('r-step').onclick=()=>{if(R6.play)rantaiPlay();rantaiStep();};$('r-play').onclick=rantaiPlay;$('r-re').onclick=()=>{stopAnim();R6.play=false;$('r-play').textContent='Main';rantaiInit();};
+$('r-mode').onchange=e=>{R6.mode=e.target.value;rantaiInit();};
+$('w-type').onchange=e=>{WV.type=e.target.value;};$('w-go').onclick=()=>{WV.on=!WV.on;$('w-go').textContent=WV.on?'Jeda':'Lanjut';};$('w-re').onclick=()=>{WV.t=0;};
+$('e-med').onchange=e=>{E6.v=+e.target.value;E6.t=-1;E6.res=null;drawGema();};$('e-go').onclick=gemaGo;
+$('d-go').onclick=()=>{DP.on=!DP.on;$('d-go').textContent=DP.on?'Jeda':'Lanjut';};$('d-re').onclick=()=>{dopReset();};$('d-snd').onclick=dopSound;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='c-'+tab));draw();});
+document.addEventListener('keydown',e=>e.stopPropagation());
+const fit=()=>{const s=Math.min(innerWidth/1280,innerHeight/720);$('stage').style.transform=`scale(${s})`;};
+addEventListener('resize',fit);fit();rantaiInit();draw();
+}
+</script></body></html>

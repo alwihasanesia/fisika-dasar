@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Laboratorium Atom</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:"Segoe UI",Roboto,system-ui,sans-serif;color:#16203a}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+h2{position:absolute;left:30px;top:16px;margin:0;font-size:26px;color:#1552a3;font-weight:800}
+.tabs{position:absolute;right:24px;top:14px;display:flex;gap:5px}
+.tabs button{font-size:14px;padding:0 9px;height:40px}
+.tabs button.on{background:#1552a3;border-color:#1552a3;color:#fff}
+.sub{position:absolute;left:32px;top:60px;font-size:17px;color:#3d4a66;width:1220px}
+canvas{position:absolute;left:30px;top:92px;width:820px;height:540px;background:#f4f8ff;border-radius:16px}
+.side{position:absolute;left:870px;top:92px;width:380px;height:540px;display:flex;flex-direction:column;gap:10px}
+.card{background:#eef6ff;border-radius:14px;padding:12px 16px;font-size:18px;line-height:1.45}
+.card.o{background:#fff3e6}
+.card.y{background:#fff8d6}
+.card b.big{font-size:30px;color:#1552a3}
+.card .f,.f{font-size:16px;color:#3d4a66}
+.ctrl{position:absolute;left:24px;right:24px;top:646px;height:62px;display:flex;align-items:center;gap:14px;background:#f4f7fc;border-radius:16px;padding:0 14px;font-size:17px}
+button,select{font-weight:700;font-size:17px;font-family:inherit;height:44px;padding:0 14px;border-radius:12px;border:2px solid #c9d6ec;background:#fff;color:#16203a;cursor:pointer}
+button.p{background:#1552a3;border-color:#1552a3;color:#fff}
+button.o{background:#f4812e;border-color:#f4812e;color:#fff}
+input[type=range]{width:260px;accent-color:#f4812e}
+.lb{font-size:15px;color:#3d4a66;line-height:1.1}
+.val{font-weight:800;color:#1552a3;min-width:90px}
+.pane{display:none;gap:14px;align-items:center}.pane.on{display:flex}
+</style></head><body><div id="stage">
+<h2>Laboratorium Atom</h2>
+<div class="tabs"><button data-t="panas" class="on">Benda Panas</button><button data-t="foto">Fotolistrik</button><button data-t="celah">Celah Elektron</button><button data-t="kotak">Gelombang Terkurung</button><button data-t="tangga">Tangga Energi</button><button data-t="paruh">Waktu Paruh</button><button data-t="alam">Alam Mengembang</button></div>
+<div class="sub" id="sub"></div>
+<canvas id="cv" width="1640" height="1080"></canvas>
+<div class="side" id="side"></div>
+<div class="ctrl">
+ <div class="pane on" id="c-panas">
+  <span class="lb">Suhu<br>benda</span><input type="range" id="h-t" min="1000" max="7000" step="100" value="4000"><span class="val" id="h-tv">4 000 K</span>
+  <button id="h-rj" class="o">Sembunyikan ramalan lama</button>
+ </div>
+ <div class="pane" id="c-foto">
+  <span class="lb">Warna<br>cahaya</span>
+  <select id="f-c"><option value="700">merah 700 nm</option><option value="590">kuning 590 nm</option><option value="540">hijau 540 nm</option><option value="470">biru 470 nm</option><option value="400" selected>ungu 400 nm</option></select>
+  <span class="lb">Keterangan</span><input type="range" id="f-i" min="1" max="10" step="1" value="4"><span class="val" id="f-iv">4</span>
+ </div>
+ <div class="pane" id="c-celah">
+  <span class="lb">Tembakkan<br>elektron</span>
+  <button class="o" data-n="1">1</button><button class="o" data-n="10">10</button><button class="o" data-n="100">100</button><button class="o" data-n="1000">1 000</button>
+  <select id="e-s"><option value="2">dua celah terbuka</option><option value="1">satu celah ditutup</option></select>
+  <button id="e-re">Bersihkan layar</button>
+ </div>
+ <div class="pane" id="c-kotak">
+  <span class="lb">Banyak<br>lengkung</span>
+  <select id="k-n"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select>
+  <button class="o" id="k-j">Lompat turun ke 1 lengkung</button>
+ </div>
+ <div class="pane" id="c-tangga">
+  <span class="lb">Dari anak<br>tangga</span><select id="t-a"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select>
+  <span class="lb">ke anak<br>tangga</span><select id="t-b"><option>1</option><option selected>2</option><option>3</option></select>
+  <button class="o" id="t-go">Lompat</button><button id="t-re">Bersihkan spektrum</button>
+ </div>
+ <div class="pane" id="c-paruh">
+  <button class="o" id="w-1">Lewati satu waktu paruh</button><button class="p" id="w-a">Jalankan terus</button><button id="w-re">Ulang</button>
+ </div>
+ <div class="pane" id="c-alam">
+  <span class="lb">Patokan<br>(galaksi kita)</span><select id="a-r"><option value="0">galaksi A</option><option value="1">galaksi B</option><option value="2">galaksi C</option></select>
+  <button class="o" id="a-go">Mengembang</button><button id="a-re">Ulang</button><span class="f">atau klik galaksi mana pun</span>
+ </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),W=1640,H=1080;
+const B='#1552a3',J='#f4812e',K='#e0a800',T='#16203a',G='#3d4a66',LB='#dfe9f8';
+const f=(n,d=1)=>{const p=Math.pow(10,d);let s=(Math.round(Math.abs(n)*p)/p).toFixed(d);if(d>0)s=s.replace(/\.?0+$/,'');return (n<0?'−':'')+s.replace('.',',');};
+const fi=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+let tab='panas',raf=null;
+function txt(s,x,y,o={}){c.font=`${o.w||600} ${o.s||26}px Segoe UI,Roboto,sans-serif`;c.fillStyle=o.c||T;c.textAlign=o.a||'center';c.textBaseline=o.b||'middle';c.fillText(s,x,y);}
+function line(x1,y1,x2,y2,col,w,d){c.strokeStyle=col;c.lineWidth=w;c.setLineDash(d||[]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([]);}
+function dot(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill();}
+function rr(x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);}
+function clr(){c.clearRect(0,0,W,H);}
+function side(h){$('side').innerHTML=h;}
+function stop(){if(raf)cancelAnimationFrame(raf);raf=null;}
+function loop(fn){stop();let last=performance.now();const step=now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;if(fn(dt)===false){raf=null;return;}raf=requestAnimationFrame(step);};raf=requestAnimationFrame(step);}
+// warna panjang gelombang (nm) -> css
+function wl(l){let r=0,g=0,b=0;
+ if(l<380)return '#8a5cd6';if(l>750)return '#a01010';
+ if(l<440){r=-(l-440)/60;b=1;}else if(l<490){g=(l-440)/50;b=1;}else if(l<510){g=1;b=-(l-510)/20;}else if(l<580){r=(l-510)/70;g=1;}else if(l<645){r=1;g=-(l-645)/65;}else{r=1;}
+ let fct=l<420?0.3+0.7*(l-380)/40:l>700?0.3+0.7*(750-l)/50:1;
+ return `rgb(${Math.round(255*r*fct)},${Math.round(255*g*fct)},${Math.round(255*b*fct)})`;}
+const SUB={
+ panas:'Jalan buntu pertama: geser suhu dan bandingkan bukit cahaya hasil pengukuran (rumus Planck) dengan ramalan fisika lama.',
+ foto:'Satu elektron menyerap satu foton. Elektron natrium perlu 2,3 eV untuk lepas. Ubah warna dan keterangan cahaya.',
+ celah:'Elektron ditembakkan satu per satu. Setiap elektron mendarat di satu titik, tetapi ribuan titik membentuk pola gelombang.',
+ kotak:'Gelombang elektron harus pas di dalam kotak: hanya lengkung utuh yang boleh. Energinya 1, 4, 9, 16, 25 butir.',
+ tangga:'Tangga energi atom hidrogen. Elektron melompat turun dan memancarkan satu foton seharga selisih anak tangga.',
+ paruh:'400 inti radioaktif. Setiap waktu paruh, setiap inti punya peluang separuh untuk berubah. Tak ada yang tahu inti mana.',
+ alam:'Seluruh ruang meregang. Dari galaksi mana pun, galaksi lain menjauh; yang dua kali lebih jauh menjauh dua kali lebih cepat.'};
+// ================= 1. Benda panas
+const HP={T:4000,rj:true};
+function planck(l,T){return 1/(Math.pow(l,5)*(Math.exp(14388/(l*T))-1));} // l dalam mikrometer
+function bbcol(T){let t=T/100,r,g,b;
+ if(t<=66){r=255;g=99.47*Math.log(t)-161.12;b=t<=19?0:138.52*Math.log(t-10)-305.04;}
+ else{r=329.7*Math.pow(t-60,-0.1332);g=288.12*Math.pow(t-60,-0.0755);b=255;}
+ const k=x=>Math.max(0,Math.min(255,Math.round(x)));return `rgb(${k(r)},${k(g)},${k(b)})`;}
+function drawPanas(){clr();const T=HP.T,x0=120,y0=900,w=1040,h=760,lmax=3;
+ const X=l=>x0+l/lmax*w;
+ // band tampak
+ for(let l=380;l<=750;l+=5){c.fillStyle=wl(l);c.globalAlpha=0.28;c.fillRect(X(l/1000),y0-h,X(0.005)-X(0)+1,h);}c.globalAlpha=1;
+ txt('cahaya tampak',X(0.565),y0-h-22,{s:22,c:G});
+ line(x0,y0,x0+w+20,y0,G,4);line(x0,y0,x0,y0-h-10,G,4);
+ for(let l=0.5;l<=3;l+=0.5){line(X(l),y0,X(l),y0+12,G,3);txt(fi(l*1000)+' nm',X(l),y0+38,{s:22,c:G});}
+ txt('panjang gelombang',x0+w/2,y0+80,{s:24,c:G});
+ c.save();c.translate(60,y0-h/2);c.rotate(-Math.PI/2);txt('banyaknya cahaya',0,0,{s:24,c:G});c.restore();
+ const Ymax=planck(2.898/T*1000,T)*1.3;const Y=v=>y0-Math.min(v/Ymax,1.25)*h;
+ // ramalan lama
+ if(HP.rj){c.strokeStyle='#8090a8';c.lineWidth=5;c.setLineDash([16,12]);c.beginPath();let st=false;
+  for(let i=0;i<=400;i++){const l=0.05+i*(lmax-0.05)/400;const v=T/(14388*Math.pow(l,4));const y=y0-v/Ymax*h;if(y<y0-h-40)continue;if(!st){c.moveTo(X(l),y);st=true;}else c.lineTo(X(l),y);}c.stroke();c.setLineDash([]);
+  txt('ramalan fisika lama: naik tanpa batas',X(1.25),y0-h-22,{s:22,c:'#6a7a92',a:'left'});}
+ // Planck
+ c.strokeStyle=J;c.lineWidth=7;c.beginPath();for(let i=0;i<=500;i++){const l=0.05+i*(lmax-0.05)/500;const y=Y(planck(l,T));i?c.lineTo(X(l),y):c.moveTo(X(l),y);}c.stroke();
+ const lp=2898/T;line(X(lp),y0,X(lp),Y(planck(lp,T)),J,3,[8,8]);
+ // bola berpijar
+ c.fillStyle=bbcol(T);c.shadowColor=bbcol(T);c.shadowBlur=60;c.beginPath();c.arc(1440,240,110,0,7);c.fill();c.shadowBlur=0;
+ txt('warna benda',1440,400,{s:24,w:700,c:G});
+ const tot=Math.pow(T/3000,4);
+ const war=T<1500?'merah redup (sebagian besar tak terlihat)':T<2500?'merah':T<3500?'jingga':T<4500?'kuning':T<5500?'putih kekuningan':T<6500?'putih':'putih kebiruan';
+ side(`<div class="card"><div class="f">suhu</div><b class="big">${fi(T)} K</b></div>
+ <div class="card o">Puncak bukit di <b>${fi(2898000/T)} nm</b>${2898000/T>750?' (inframerah, tak terlihat)':''}.<br>Benda tampak <b>${war}</b>.</div>
+ <div class="card">Cahaya total <b>${f(tot,tot<10?2:0)} kali</b> cahaya benda 3 000 K. Naik dua kali suhu, cahaya naik 16 kali.</div>
+ <div class="card y f">Fisika lama membagi energi rata ke semua pola getar, sehingga gelombang pendek mendapat energi tanpa batas. Planck: energi datang dalam butir; butir gelombang pendek terlalu mahal.</div>`);}
+// ================= 2. Fotolistrik
+const FT={l:400,I:4,ph:[],el:[],acc:0,cnt:0,tm:0};
+function fotoStep(dt){const E=1240/FT.l;FT.acc+=dt*FT.I*2.2;FT.tm+=dt;
+ while(FT.acc>=1){FT.acc-=1;FT.ph.push({x:200+Math.random()*120,y:150+Math.random()*60,t:0});}
+ FT.ph.forEach(p=>{p.t+=dt;p.x+=dt*520;p.y+=dt*390;});
+ const hit=FT.ph.filter(p=>p.y>=720);FT.ph=FT.ph.filter(p=>p.y<720);
+ hit.forEach(p=>{if(E>=2.3){const v=Math.sqrt(E-2.3)*900+60;const a=-Math.PI/2+(Math.random()-0.2)*0.9;FT.el.push({x:p.x,y:720,vx:Math.cos(a)*v,vy:Math.sin(a)*v});FT.cnt++;}});
+ FT.el.forEach(e=>{e.x+=e.vx*dt;e.y+=e.vy*dt;});FT.el=FT.el.filter(e=>e.y>-20&&e.x<W+20&&e.x>-20);
+ drawFoto();}
+function drawFoto(){clr();const E=1240/FT.l,col=wl(FT.l);
+ // lampu
+ c.fillStyle='#24324f';rr(120,80,200,110,30);c.fill();dot(260,180,46,col);c.globalAlpha=0.15;dot(260,180,90,col);c.globalAlpha=1;
+ // logam
+ c.fillStyle='#9aa6b8';rr(300,720,1000,90,8);c.fill();c.fillStyle='#24324f';c.fillRect(260,810,1080,40);txt('logam natrium',800,765,{s:28,w:800,c:'#fff'});
+ // foton
+ FT.ph.forEach(p=>{c.strokeStyle=col;c.lineWidth=5;c.beginPath();for(let k=0;k<=24;k++){const s=k/24*70,xx=p.x-s*0.8,yy=p.y-s*0.6+Math.sin(k*1.2)*7;k?c.lineTo(xx,yy):c.moveTo(xx,yy);}c.stroke();});
+ FT.el.forEach(e=>{dot(e.x,e.y,13,'#3aa0e8');txt('−',e.x,e.y-1,{s:22,w:800,c:'#fff'});});
+ const lepas=E>=2.3;
+ txt(lepas?'elektron terlepas!':'tidak ada elektron yang lepas',800,960,{s:34,w:800,c:lepas?B:'#b03030'});
+ side(`<div class="card"><div class="f">energi satu foton</div><b class="big">${f(E,2)} eV</b><div class="f">1240 ÷ ${FT.l} nm</div></div>
+ <div class="card o">Perlu <b>2,3 eV</b> untuk melepaskan satu elektron natrium.<br>${lepas?`Sisa energi menjadi energi gerak elektron: <b>${f(E-2.3,2)} eV</b>.`:'Foton terlalu lemah, berapa pun banyaknya.'}</div>
+ <div class="card">Keterangan ${FT.I}: sekitar <b>${FT.I*2}</b> foton per detik di layar.${lepas?' Lebih terang = lebih banyak elektron, bukan elektron yang lebih cepat.':''}</div>
+ <div class="card y f">Elektron terlepas sejauh ini: <b>${fi(FT.cnt)}</b></div>`);}
+// ================= 3. Celah ganda elektron
+const EC={pts:[],s:2,anim:0};
+function sampleY(){ // pola intensitas di layar, y dalam [-1,1]
+ while(true){const y=Math.random()*2-1;const a=y*9;const env=Math.pow(Math.abs(a)<1e-6?1:Math.sin(a*0.38)/(a*0.38),2);const I=EC.s===2?env*Math.pow(Math.cos(a*1.35),2):env;if(Math.random()<I)return y;}}
+function shoot(n){const add=()=>{EC.pts.push({x:(Math.random()-0.5)*0.9,y:sampleY(),s:EC.s});};
+ if(n<=10){let k=0;loop(dt=>{EC.anim+=dt;if(EC.anim>0.18){EC.anim=0;add();k++;EC.fly=1;}if(EC.fly)EC.fly=Math.max(0,EC.fly-dt*6);drawCelah();if(k>=n){EC.fly=0;drawCelah();return false;}});}
+ else{let k=0;const per=n/40;loop(dt=>{for(let i=0;i<per;i++){add();k++;}drawCelah();if(k>=n){drawCelah();return false;}});}}
+function drawCelah(){clr();
+ // senapan
+ c.fillStyle='#24324f';rr(60,480,170,120,24);c.fill();txt('penembak',145,640,{s:22,c:G});
+ if(EC.fly){const x=230+(1-EC.fly)*400;dot(x,540,10,'#3aa0e8');}
+ // penghalang
+ c.fillStyle='#1552a3';c.fillRect(640,120,40,840);c.fillStyle='#f4f8ff';c.fillRect(640,470,40,36);if(EC.s===2)c.fillRect(640,574,40,36);
+ if(EC.s===1){c.fillStyle='#c9d6ec';c.fillRect(640,574,40,36);}
+ txt(EC.s===2?'dua celah':'satu celah',660,90,{s:22,c:G});
+ // layar
+ const sx=1100,sw=300,sy=120,sh=840;c.fillStyle='#0d1830';c.fillRect(sx,sy,sw,sh);
+ EC.pts.forEach(p=>{dot(sx+sw/2+p.x*sw*0.9/2*1,sy+sh/2+p.y*sh/2,4.5,'#ffd34a');});
+ // histogram
+ const bins=new Array(60).fill(0);EC.pts.forEach(p=>{const i=Math.min(59,Math.floor((p.y+1)/2*60));bins[i]++;});const mx=Math.max(1,...bins);
+ c.fillStyle=J;bins.forEach((b,i)=>{const bh=sh/60;c.fillRect(sx+sw+20,sy+i*bh+1,b/mx*170,bh-2);});
+ txt('layar',sx+sw/2,90,{s:22,c:G});txt('cacah',sx+sw+100,90,{s:22,c:G});
+ const n=EC.pts.length;
+ side(`<div class="card"><div class="f">elektron yang sudah mendarat</div><b class="big">${fi(n)}</b></div>
+ <div class="card o">${n<30?'Titik-titiknya tampak acak. Kita tidak dapat meramal di mana satu elektron mendarat.':EC.s===2?'Pola garis terang dan gelap mulai tampak: <b>pola gelombang</b> yang melewati kedua celah.':'Dengan satu celah, hanya ada satu pita lebar tanpa garis-garis.'}</div>
+ <div class="card">Merambat seperti gelombang, mendarat seperti partikel. Gelombangnya menentukan <b>peluang</b> elektron mendarat di suatu tempat.</div>
+ <div class="card y f">Coba tutup satu celah, bersihkan layar, lalu tembakkan 1 000 elektron lagi.</div>`);}
+// ================= 4. Gelombang terkurung
+const KT={n:2,t:0,ph:null};
+function drawKotak(){clr();const n=KT.n,x0=140,x1=940,yc=470,A=200;
+ line(x0,yc-300,x0,yc+300,B,14);line(x1,yc-300,x1,yc+300,B,14);line(x0,yc,x1,yc,'#c9d6ec',3,[10,10]);
+ const amp=Math.cos(KT.t*2.2*Math.sqrt(n));
+ c.strokeStyle=J;c.lineWidth=8;c.beginPath();for(let i=0;i<=300;i++){const x=x0+(x1-x0)*i/300;const y=yc-A*amp*Math.sin(Math.PI*n*i/300);i?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();
+ c.globalAlpha=0.25;c.strokeStyle=J;c.lineWidth=4;c.beginPath();for(let i=0;i<=300;i++){const x=x0+(x1-x0)*i/300;const y=yc+A*Math.sin(Math.PI*n*i/300);i?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();
+ c.beginPath();for(let i=0;i<=300;i++){const x=x0+(x1-x0)*i/300;const y=yc-A*Math.sin(Math.PI*n*i/300);i?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();c.globalAlpha=1;
+ for(let k=1;k<n;k++)dot(x0+(x1-x0)*k/n,yc,10,B);
+ txt(n+' lengkung',(x0+x1)/2,yc+300+50,{s:30,w:800,c:B});
+ // tangga
+ const lx=1140,lw=340,ly0=980,sc=34;
+ txt('energi (butir)',lx+lw/2,80,{s:24,w:700,c:G});
+ for(let k=1;k<=5;k++){const y=ly0-k*k*sc;line(lx,y,lx+lw,y,k===n?J:B,k===n?8:4);txt(k*k+'',lx-30,y,{s:24,w:700,c:k===n?J:B});}
+ dot(lx+lw/2,ly0-n*n*sc-16,14,'#3aa0e8');
+ if(KT.ph){const p=KT.ph;p.t+=0;const y1=ly0-p.n*p.n*sc,y2=ly0-sc;const yy=y1+(y2-y1)*Math.min(1,p.t);line(lx+lw/2,y1,lx+lw/2,yy,'#3aa0e8',5);
+  if(p.t>1){const xx=lx+lw/2+(p.t-1)*300;c.strokeStyle=K;c.lineWidth=6;c.beginPath();for(let k=0;k<=30;k++){const s=k/30*120;k?c.lineTo(xx-s,y2-30+Math.sin(k*1.1)*12):c.moveTo(xx-s,y2-30);}c.stroke();}}
+ side(`<div class="card"><div class="f">pola</div><b class="big">${n} lengkung</b></div>
+ <div class="card o">Panjang gelombang ${n===1?'= 2 × lebar kotak':'= 2 × lebar kotak ÷ '+n}. Gelombang lebih pendek berarti momentum dan energi lebih besar.</div>
+ <div class="card">Energi: <b>${n} × ${n} = ${n*n} butir</b>.${KT.ph?`<br>Lompat ke 1 lengkung: foton <b>${KT.ph.n*KT.ph.n-1} butir</b>.`:''}</div>
+ <div class="card y f">Setengah lengkung tidak mungkin, karena gelombang harus nol di kedua dinding. Karena itu energinya bertingkat seperti anak tangga.</div>`);}
+// ================= 5. Tangga energi
+const TG={a:3,b:2,lines:[],ph:null};
+const En=n=>-13.6/(n*n);
+function drawTangga(){clr();const x0=180,x1=1000,yT=130,yB=900;
+ const Y=e=>yT+(1-(e+13.6)/13.6*0.0)*0+ (yB-yT)*( (Math.log10(-e)-Math.log10(0.3))/(Math.log10(13.6)-Math.log10(0.3)) );
+ for(let n=1;n<=6;n++){const y=Y(En(n));line(x0,y,x1,y,B,n===TG.a||n===TG.b?8:4);txt('n = '+n,x0-80,y,{s:24,w:700,c:B});txt(f(En(n),2)+' eV',x1+90,y,{s:22,c:G});}
+ line(x0,Y(-0.3)-30,x1,Y(-0.3)-30,'#c9d6ec',3,[10,10]);txt('lepas (0 eV)',x1+90,Y(-0.3)-30,{s:20,c:G});
+ const xa=520;
+ if(TG.ph){const p=TG.ph,ya=Y(En(p.a)),yb=Y(En(p.b)),yy=ya+(yb-ya)*Math.min(1,p.t);
+  line(xa,ya,xa,yy,'#3aa0e8',6);dot(xa,yy,16,'#3aa0e8');
+  if(p.t>1){const col=p.l>=380&&p.l<=750?wl(p.l):'#9a9a9a';const xx=xa+(p.t-1)*500;c.strokeStyle=col;c.lineWidth=7;c.beginPath();for(let k=0;k<=30;k++){const s=k/30*140;k?c.lineTo(xx-s,yb-40+Math.sin(k*1.1)*14):c.moveTo(xx-s,yb-40);}c.stroke();}}
+ else dot(xa,Y(En(TG.a)),16,'#3aa0e8');
+ // pita spektrum tampak
+ const sx=1240,sw=360,sy=200,sh=640;c.fillStyle='#0d1830';c.fillRect(sx,sy,sw,sh);
+ txt('garis yang terlihat',sx+sw/2,sy-50,{s:22,w:700,c:G});txt('400 nm',sx+sw/2,sy-18,{s:18,c:G});txt('700 nm',sx+sw/2,sy+sh+22,{s:18,c:G});
+ TG.lines.forEach(l=>{if(l>=400&&l<=700){const y=sy+(l-400)/300*sh;c.fillStyle=wl(l);c.fillRect(sx+10,y-4,sw-20,8);txt(fi(l)+' nm',sx+sw-60,y-16,{s:18,c:'#fff'});}});
+ const dE=En(TG.a)-En(TG.b),lam=1240/dE;
+ const jenis=lam<380?'ungu luar (tak terlihat)':lam>750?'inframerah (tak terlihat)':'terlihat';
+ side(`<div class="card"><div class="f">lompatan</div><b class="big">${TG.a} → ${TG.b}</b></div>
+ <div class="card o">Selisih energi: ${f(En(TG.a),2)} − (${f(En(TG.b),2)}) = <b>${f(dE,2)} eV</b><br>Panjang gelombang: 1240 ÷ ${f(dE,2)} ≈ <b>${fi(lam)} nm</b>, ${jenis}.</div>
+ <div class="card">Lompatan 3, 4, 5, 6 → 2 memberi empat garis Balmer: 656, 486, 434, dan 410 nm.</div>
+ <div class="card y f">Anak tangga terbawah adalah lantai. Di bawahnya tidak ada tempat, sehingga atom tidak runtuh.</div>`);}
+// ================= 6. Waktu paruh
+const WP={nuc:[],hist:[400],run:false};
+function wpReset(){WP.nuc=new Array(400).fill(1);WP.hist=[400];WP.run=false;$('w-a').textContent='Jalankan terus';}
+function wpStep(){WP.nuc=WP.nuc.map(v=>v&&Math.random()<0.5?0:v);WP.hist.push(WP.nuc.reduce((a,b)=>a+b,0));}
+function drawParuh(){clr();
+ for(let i=0;i<400;i++){const x=90+(i%20)*30,y=140+Math.floor(i/20)*36;dot(x,y,12,WP.nuc[i]?J:'#c9d6ec');}
+ txt('inti belum berubah',230,900,{s:22,c:J,a:'left'});dot(205,900,12,J);txt('sudah berubah',520,900,{s:22,c:G,a:'left'});dot(495,900,12,'#c9d6ec');
+ const gx=760,gy=880,gw=800,gh=700;line(gx,gy,gx+gw,gy,G,4);line(gx,gy,gx,gy-gh,G,4);
+ for(let k=0;k<=8;k++){txt(k+'',gx+k*gw/8,gy+30,{s:20,c:G});}txt('banyak waktu paruh',gx+gw/2,gy+66,{s:22,c:G});
+ [400,200,100].forEach(v=>{txt(v+'',gx-36,gy-v/400*gh,{s:20,c:G});line(gx,gy-v/400*gh,gx+gw,gy-v/400*gh,LB,2);});
+ c.strokeStyle='#8090a8';c.lineWidth=4;c.setLineDash([12,10]);c.beginPath();for(let i=0;i<=160;i++){const k=i/20;const y=gy-400*Math.pow(0.5,k)/400*gh;i?c.lineTo(gx+k*gw/8,y):c.moveTo(gx+k*gw/8,y);}c.stroke();c.setLineDash([]);
+ c.strokeStyle=J;c.lineWidth=6;c.beginPath();WP.hist.forEach((v,k)=>{const x=gx+k*gw/8,y=gy-v/400*gh;k?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();
+ WP.hist.forEach((v,k)=>{if(k<=8)dot(gx+k*gw/8,gy-v/400*gh,9,J);});
+ const k=WP.hist.length-1,n=WP.hist[k],ideal=400*Math.pow(0.5,k);
+ side(`<div class="card"><div class="f">setelah ${k} waktu paruh</div><b class="big">${n} inti</b></div>
+ <div class="card o">Menurut hitungan: 400 → 200 → 100 → 50 … Setelah ${k} waktu paruh seharusnya sekitar <b>${f(ideal,1)}</b>.</div>
+ <div class="card">Kita tidak tahu inti <b>mana</b> yang berubah, tetapi kita tahu <b>berapa banyak</b>, asalkan intinya banyak.</div>
+ <div class="card y f">Karbon-14: waktu paruh 5 730 tahun. Tersisa ¼ berarti 2 waktu paruh = 11 460 tahun.</div>`);}
+// ================= 7. Alam mengembang
+const AL={a:1,ref:0,gal:[]};
+(function(){const pts=[[0,0],[2.2,1.1],[-1.8,1.6],[1.4,-1.9],[-2.4,-1.2],[3.4,-0.4],[-0.6,2.6],[0.6,-0.8],[-3.2,0.5],[2.8,2.2],[-1.1,-2.6],[1.0,1.9],[-2.6,2.4],[3.6,1.2],[-0.2,-1.7]];
+ AL.gal=pts.map((p,i)=>({x:p[0],y:p[1],nm:i<3?'ABC'[i]:''}));AL.gal[0].x=0;AL.gal[0].y=0;AL.gal[1].x=1.5;AL.gal[1].y=0.6;AL.gal[2].x=-1.6;AL.gal[2].y=-1.0;})();
+function drawAlam(){clr();const r=AL.gal[AL.ref],cx=820,cy=540,s=72;
+ const P=g=>({x:cx+(g.x-r.x)*AL.a*s,y:cy+(g.y-r.y)*AL.a*s});
+ // arah
+ AL.gal.forEach((g,i)=>{if(i===AL.ref)return;const p=P(g),q={x:cx+(g.x-r.x)*s,y:cy+(g.y-r.y)*s};if(AL.a>1.01){line(q.x,q.y,p.x,p.y,J,4);}});
+ AL.gal.forEach((g,i)=>{const p=P(g);const on=i===AL.ref;c.save();c.translate(p.x,p.y);c.rotate(0.5+i);c.fillStyle=on?'#ffd34a':'#9fc4f0';c.beginPath();c.ellipse(0,0,on?30:20,on?14:9,0,0,7);c.fill();c.restore();dot(p.x,p.y,on?8:5,on?J:'#fff');if(g.nm)txt('galaksi '+g.nm,p.x,p.y-38,{s:22,w:700,c:on?J:B});});
+ // tabel jarak
+ const rows=AL.gal.map((g,i)=>({i,d:Math.hypot(g.x-r.x,g.y-r.y)})).filter(o=>o.i!==AL.ref).sort((a,b)=>a.d-b.d);
+ const pick=[rows[1],rows[5],rows[10]];
+ const tr=pick.map(o=>{const d0=o.d*100,d1=o.d*100*AL.a;return `<tr><td>${fi(d0)}</td><td>${fi(d1)}</td><td><b>+${fi(d1-d0)}</b></td></tr>`;}).join('');
+ side(`<div class="card"><div class="f">patokan</div><b class="big">${AL.gal[AL.ref].nm?'galaksi '+AL.gal[AL.ref].nm:'galaksi pilihanmu'}</b></div>
+ <div class="card o"><div class="f">jarak (juta tahun cahaya), ruang meregang ${f(AL.a,2)} kali</div><table style="width:100%;font-size:17px;text-align:center"><tr><td>mula-mula</td><td>sekarang</td><td>bertambah</td></tr>${tr}</table></div>
+ <div class="card">Galaksi yang dua kali lebih jauh bertambah jauh dua kali lebih banyak dalam waktu yang sama: <b>hukum Hubble</b>.</div>
+ <div class="card y f">Ganti patokan: dari galaksi mana pun hasilnya sama. Alam semesta tidak punya pusat.</div>`);}
+cv.addEventListener('click',e=>{if(tab!=='alam')return;const rc=cv.getBoundingClientRect();const x=(e.clientX-rc.left)/rc.width*W,y=(e.clientY-rc.top)/rc.height*H;const r=AL.gal[AL.ref];let best=-1,bd=1e9;AL.gal.forEach((g,i)=>{const px=820+(g.x-r.x)*AL.a*72,py=540+(g.y-r.y)*AL.a*72;const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=i;}});if(bd<60){AL.ref=best;if(best<3)$('a-r').value=best;drawAlam();}});
+// ================= UI
+function draw(){$('sub').textContent=SUB[tab];stop();
+ if(tab==='panas')drawPanas();else if(tab==='foto')loop(fotoStep);else if(tab==='celah')drawCelah();else if(tab==='kotak')loop(dt=>{KT.t+=dt;if(KT.ph)KT.ph.t+=dt*1.2;if(KT.ph&&KT.ph.t>3.5){KT.n=1;$('k-n').value='1';KT.ph=null;}drawKotak();});
+ else if(tab==='tangga')drawTangga();else if(tab==='paruh')drawParuh();else drawAlam();}
+$('h-t').oninput=e=>{HP.T=+e.target.value;$('h-tv').textContent=fi(HP.T)+' K';drawPanas();};
+$('h-rj').onclick=()=>{HP.rj=!HP.rj;$('h-rj').textContent=HP.rj?'Sembunyikan ramalan lama':'Tampilkan ramalan lama';drawPanas();};
+$('f-c').onchange=e=>{FT.l=+e.target.value;};$('f-i').oninput=e=>{FT.I=+e.target.value;$('f-iv').textContent=FT.I;};
+document.querySelectorAll('#c-celah button[data-n]').forEach(b=>b.onclick=()=>shoot(+b.dataset.n));
+$('e-s').onchange=e=>{EC.s=+e.target.value;drawCelah();};$('e-re').onclick=()=>{stop();EC.pts=[];drawCelah();};
+$('k-n').onchange=e=>{KT.n=+e.target.value;KT.ph=null;};$('k-j').onclick=()=>{if(KT.n>1)KT.ph={n:KT.n,t:0};};
+$('t-a').onchange=e=>{TG.a=+e.target.value;if(TG.b>=TG.a){TG.b=TG.a-1;$('t-b').value=TG.b;}TG.ph=null;drawTangga();};
+$('t-b').onchange=e=>{TG.b=+e.target.value;if(TG.b>=TG.a){TG.a=TG.b+1;$('t-a').value=TG.a;}TG.ph=null;drawTangga();};
+$('t-go').onclick=()=>{const l=1240/(En(TG.a)-En(TG.b));TG.ph={a:TG.a,b:TG.b,t:0,l};loop(dt=>{TG.ph.t+=dt*1.1;if(TG.ph.t>2.4){if(!TG.lines.includes(Math.round(l)))TG.lines.push(Math.round(l));TG.ph=null;drawTangga();return false;}drawTangga();});};
+$('t-re').onclick=()=>{TG.lines=[];drawTangga();};
+$('w-1').onclick=()=>{if(WP.hist.length<=8){wpStep();drawParuh();}};
+$('w-a').onclick=()=>{WP.run=!WP.run;$('w-a').textContent=WP.run?'Jeda':'Jalankan terus';if(WP.run){let acc=0;loop(dt=>{acc+=dt;if(acc>0.9){acc=0;if(WP.hist.length<=8)wpStep();else{WP.run=false;$('w-a').textContent='Jalankan terus';drawParuh();return false;}}drawParuh();if(!WP.run)return false;});}else stop();};
+$('w-re').onclick=()=>{stop();wpReset();drawParuh();};
+$('a-r').onchange=e=>{AL.ref=+e.target.value;drawAlam();};
+$('a-go').onclick=()=>{AL.a=1;loop(dt=>{AL.a+=dt*0.35;if(AL.a>=2){AL.a=2;drawAlam();return false;}drawAlam();});};
+$('a-re').onclick=()=>{stop();AL.a=1;drawAlam();};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='c-'+tab));draw();});
+document.addEventListener('keydown',e=>e.stopPropagation());
+wpReset();
+const fit=()=>{const s=Math.min(innerWidth/1280,innerHeight/720);$('stage').style.transform=`scale(${s})`;};
+addEventListener('resize',fit);fit();draw();
+}
+</script></div></body></html>

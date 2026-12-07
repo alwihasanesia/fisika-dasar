@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Laboratorium Kalor dan Mesin</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:"Segoe UI",Roboto,system-ui,sans-serif;color:#16203a}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+h2{position:absolute;left:30px;top:14px;margin:0;font-size:32px;color:#1552a3;font-weight:800}
+.tabs{position:absolute;right:24px;top:16px;display:flex;gap:8px}
+.tabs button.on{background:#1552a3;border-color:#1552a3;color:#fff}
+.sub{position:absolute;left:32px;top:58px;font-size:18px;color:#3d4a66;width:1220px}
+canvas{position:absolute;left:30px;top:92px;width:820px;height:540px;background:#f4f8ff;border-radius:16px}
+.side{position:absolute;left:870px;top:92px;width:380px;height:540px;display:flex;flex-direction:column;gap:10px}
+.card{background:#eef6ff;border-radius:14px;padding:12px 16px;font-size:18px;line-height:1.45}
+.card.o{background:#fff3e6}
+.card b.big{font-size:30px;color:#1552a3}
+.card .f{font-size:16px;color:#3d4a66}
+.ok{color:#2e8b3e;font-weight:800}
+.ctrl{position:absolute;left:24px;right:24px;top:646px;height:62px;display:flex;align-items:center;gap:14px;background:#f4f7fc;border-radius:16px;padding:0 14px;font-size:17px}
+button,select{font-weight:700;font-size:17px;font-family:inherit;height:44px;padding:0 14px;border-radius:12px;border:2px solid #c9d6ec;background:#fff;color:#16203a;cursor:pointer}
+button.p{background:#1552a3;border-color:#1552a3;color:#fff}
+button.o{background:#f4812e;border-color:#f4812e;color:#fff}
+.st{display:flex;align-items:center;gap:4px}
+.st button{width:38px;padding:0}
+.st span.v{min-width:44px;text-align:center;font-weight:800;font-size:20px}
+.lb{font-size:15px;color:#3d4a66;line-height:1.1}
+.pane{display:none;gap:14px;align-items:center}.pane.on{display:flex}
+</style></head><body><div id="stage">
+<h2>Laboratorium Kalor dan Mesin</h2>
+<div class="tabs"><button data-t="kalor" class="on">Kalor</button><button data-t="cara">Membilang Cara</button><button data-t="carnot">Mesin Carnot</button></div>
+<div class="sub" id="sub"></div>
+<canvas id="cv" width="1640" height="1080"></canvas>
+<div class="side" id="side"></div>
+<div class="ctrl">
+ <div class="pane on" id="c-kalor">
+  <div class="st"><span class="lb">Rata-rata<br>awal A</span><button id="k-a-">−</button><span class="v" id="k-a">8</span><button id="k-a+">+</button></div>
+  <div class="st"><span class="lb">Rata-rata<br>awal B</span><button id="k-b-">−</button><span class="v" id="k-b">2</span><button id="k-b+">+</button></div>
+  <button class="o" id="k-go">Tempelkan</button><button id="k-re">Ulang</button>
+ </div>
+ <div class="pane" id="c-cara">
+  <div class="st"><span class="lb">Kotak A</span><button id="w-NA-">−</button><span class="v" id="w-NA">3</span><button id="w-NA+">+</button></div>
+  <div class="st"><span class="lb">Kotak B</span><button id="w-NB-">−</button><span class="v" id="w-NB">3</span><button id="w-NB+">+</button></div>
+  <div class="st"><span class="lb">Jumlah<br>butir</span><button id="w-q-">−</button><span class="v" id="w-q">6</span><button id="w-q+">+</button></div>
+ </div>
+ <div class="pane" id="c-carnot">
+  <div class="st"><span class="lb">Suhu panas<br>(K)</span><button id="m-Th-">−</button><span class="v" id="m-Th">400</span><button id="m-Th+">+</button></div>
+  <div class="st"><span class="lb">Suhu dingin<br>(K)</span><button id="m-Tc-">−</button><span class="v" id="m-Tc">300</span><button id="m-Tc+">+</button></div>
+  <div class="st"><span class="lb">Kalor<br>masuk</span><button id="m-Q-">−</button><span class="v" id="m-Q">100</span><button id="m-Q+">+</button></div>
+  <button class="o" id="m-go">Jalankan siklus</button>
+ </div>
+</div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),W=1640,H=1080;
+const B='#1552a3',J='#f4812e',K='#ffdc59',T='#16203a',G='#3d4a66';
+const f=n=>(n<0?'−':'')+(Math.round(Math.abs(n)*10)/10).toString().replace('.',',');
+let tab='kalor',anim=null;
+function txt(s,x,y,o={}){c.font=`${o.w||600} ${o.s||26}px Segoe UI,Roboto,sans-serif`;c.fillStyle=o.c||T;c.textAlign=o.a||'center';c.textBaseline=o.b||'middle';c.fillText(s,x,y);}
+function rr(x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);}
+function side(h){$('side').innerHTML=h;}
+const SUB={kalor:'Setiap partikel membawa butir energi. Saat ditempelkan, butir berpindah lewat tumbukan sampai rata-ratanya sama.',cara:'Banyaknya cara membagi butir ke kotak-kotak. Cara seluruhnya = cara A × cara B.',carnot:'Mesin Carnot: memuai di suhu panas, memuai tanpa kalor, dimampatkan di suhu dingin, dimampatkan tanpa kalor.'};
+// ---------------- KALOR
+const N=12;let K5={a:8,b:2,P:[],on:false,moved:0,steps:0};
+function rnd(a,b){return a+Math.random()*(b-a);}
+function kalorInit(){stopAnim();K5.P=[];K5.on=false;K5.moved=0;K5.steps=0;
+ for(let s=0;s<2;s++){const avg=s?K5.b:K5.a;let E=Array(N).fill(avg);
+  for(let k=0;k<N*3;k++){const i=Math.floor(Math.random()*N),j=Math.floor(Math.random()*N);if(E[i]>0){E[i]--;E[j]++;}}
+  E.forEach(e=>{const ang=rnd(0,7);K5.P.push({s,e,x:s?rnd(830,1540):rnd(100,800),y:rnd(140,880),a:ang});});}
+ loopKalor();}
+function loopKalor(){stopAnim();const tick=()=>{
+ const wall=K5.on?null:820;
+ K5.P.forEach(p=>{const sp=1.2+Math.sqrt(p.e)*2.6;p.x+=Math.cos(p.a)*sp;p.y+=Math.sin(p.a)*sp;
+  const lo=p.s?840:80,hi=p.s?1560:800;
+  if(p.x<lo){p.x=lo;p.a=Math.PI-p.a;}if(p.x>hi){p.x=hi;p.a=Math.PI-p.a;}
+  if(p.y<120){p.y=120;p.a=-p.a;}if(p.y>900){p.y=900;p.a=-p.a;}});
+ if(K5.on){for(let k=0;k<2;k++){const A=K5.P.filter(p=>!p.s),Bp=K5.P.filter(p=>p.s);const i=A[Math.floor(Math.random()*N)],j=Bp[Math.floor(Math.random()*N)];
+   if(Math.random()<0.5){if(i.e>0){i.e--;j.e++;K5.moved++;}}else{if(j.e>0){j.e--;i.e++;K5.moved--;}}K5.steps++;}}
+ drawKalor();anim=requestAnimationFrame(tick);};anim=requestAnimationFrame(tick);}
+function drawKalor(){
+ c.clearRect(0,0,W,H);
+ c.fillStyle='#fff3e6';rr(70,110,750,800,20);c.fill();c.fillStyle='#e3eefc';rr(830,110,740,800,20);c.fill();
+ if(!K5.on){c.fillStyle=G;c.fillRect(812,100,26,820);}else{c.strokeStyle=J;c.lineWidth=4;c.setLineDash([14,10]);c.beginPath();c.moveTo(825,110);c.lineTo(825,910);c.stroke();c.setLineDash([]);}
+ txt('Benda A',445,80,{s:30,w:800,c:J});txt('Benda B',1200,80,{s:30,w:800,c:B});
+ K5.P.forEach(p=>{const t=Math.min(1,p.e/12);c.fillStyle=`rgb(${Math.round(21+t*223)},${Math.round(82+t*47)},${Math.round(163-t*117)})`;c.beginPath();c.arc(p.x,p.y,16,0,7);c.fill();txt(p.e,p.x,p.y,{s:16,c:'#fff',w:800});});
+ const EA=K5.P.filter(p=>!p.s).reduce((s,p)=>s+p.e,0),EB=K5.P.filter(p=>p.s).reduce((s,p)=>s+p.e,0);
+ txt('rata-rata '+f(EA/N),445,960,{s:30,w:800,c:J});txt('rata-rata '+f(EB/N),1200,960,{s:30,w:800,c:B});
+ const kal=N*K5.a-EA;
+ side(`<div class="card">Benda A: <b>${EA}</b> butir untuk ${N} partikel<br>Benda B: <b>${EB}</b> butir untuk ${N} partikel</div>
+ <div class="card o"><div class="f">kalor yang sudah berpindah dari A ke B</div><b class="big">${kal}</b> butir</div>
+ <div class="card"><div class="f">perkiraan keadaan setimbang</div>rata-rata <b>${f((K5.a+K5.b)/2)}</b> butir di kedua benda</div>
+ <div class="card f">${K5.on?'Butir berpindah acak ke dua arah, tetapi lebih banyak dari A ke B selama A lebih panas. Setelah setimbang, angkanya hanya bergoyang sedikit di sekitar rata-rata.':'Tekan <b>Tempelkan</b> untuk membuka sekat di antara kedua benda.'} Jumlah seluruh butir tetap ${EA+EB}.</div>`);}
+// ---------------- CARA
+const W5={NA:3,NB:3,q:6};
+function C(n,k){if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r);}
+const om=(N,q)=>C(q+N-1,q);
+function drawCara(){
+ c.clearRect(0,0,W,H);const s=W5,vals=[];for(let qa=s.q;qa>=0;qa--)vals.push({qa,qb:s.q-qa,wa:om(s.NA,qa),wb:om(s.NB,s.q-qa)});
+ vals.forEach(v=>v.w=v.wa*v.wb);const mx=Math.max(...vals.map(v=>v.w)),tot=vals.reduce((a,v)=>a+v.w,0);
+ const n=vals.length,bw=Math.min(150,1400/n),x0=(W-bw*n)/2,base=820;
+ vals.forEach((v,i)=>{const h=v.w/mx*600,x=x0+i*bw;c.fillStyle=v.w===mx?J:'#7fa6dd';rr(x+bw*0.12,base-h,bw*0.76,h,8);c.fill();
+  txt(v.w,x+bw/2,base-h-24,{s:Math.min(24,bw/3.2),w:700});txt(v.qa+'–'+v.qb,x+bw/2,base+34,{s:Math.min(24,bw/3)});});
+ txt('butir di A – butir di B',W/2,base+86,{s:24,c:G});txt('banyak cara',60,60,{s:24,c:G,a:'left'});
+ const best=vals.filter(v=>v.w===mx).map(v=>v.qa+' dan '+v.qb).join(' atau ');
+ side(`<div class="card">Benda A: <b>${s.NA}</b> kotak, benda B: <b>${s.NB}</b> kotak<br>Jumlah butir: <b>${s.q}</b></div>
+ <div class="card o"><div class="f">pembagian dengan cara terbanyak</div><b class="big">${best}</b><br>${mx} dari ${tot} cara</div>
+ <div class="card f">Contoh: A menyimpan ${vals[0].qa} butir di ${s.NA} kotak dengan ${vals[0].wa} cara. Cara seluruhnya = cara A × cara B.</div>
+ <div class="card f">Pembagian dengan cara terbanyak adalah ketika <b>rata-rata butir per kotak hampir sama</b>. Itulah keadaan setimbang, dan karena itu kalor mengalir dari panas ke dingin.</div>`);}
+// ---------------- CARNOT
+const M={Th:400,Tc:300,Q:100,t:0};
+function drawCarnot(){
+ c.clearRect(0,0,W,H);const s=M,g=5/3,r=Math.pow(s.Th/s.Tc,1/(g-1));
+ const V1=1,V2=2,V3=V2*r,V4=V1*r;const P=(V,T)=>T/V;
+ const pts=[];const seg=(a,b,fn,n=40)=>{for(let i=0;i<=n;i++){const V=a+(b-a)*i/n;pts.push([V,fn(V)]);}};
+ seg(V1,V2,V=>P(V,s.Th));seg(V2,V3,V=>P(V2,s.Th)*Math.pow(V2/V,g));seg(V3,V4,V=>P(V,s.Tc));seg(V4,V1,V=>P(V1,s.Th)*Math.pow(V1/V,g));
+ const gx=110,gy=940,gw=860,gh=780,Vm=Math.max(V3*1.1,3),Pm=s.Th*1.15;
+ const X=V=>gx+V/Vm*gw,Y=p=>gy-p/Pm*gh;
+ c.strokeStyle=G;c.lineWidth=3;c.beginPath();c.moveTo(gx,gy-gh);c.lineTo(gx,gy);c.lineTo(gx+gw,gy);c.stroke();
+ txt('volume',gx+gw-50,gy+34,{s:22,c:G});txt('tekanan',gx+10,gy-gh-26,{s:22,c:G,a:'left'});
+ c.fillStyle='rgba(244,129,46,0.18)';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.closePath();c.fill();
+ const cols=[J,B,'#7fa6dd',B];for(let k=0;k<4;k++){c.strokeStyle=cols[k];c.lineWidth=7;c.beginPath();for(let i=0;i<=40;i++){const p=pts[k*41+i];i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1]));}c.stroke();}
+ [[0,'1'],[1,'2'],[2,'3'],[3,'4']].forEach(([k,l])=>{const p=pts[k*41+20];txt(l,X(p[0])+(k===3?-30:30),Y(p[1])-24,{s:28,w:800,c:cols[k]});});
+ txt('usaha = luas',X((V2+V4)/2),Y((P(V2,s.Th)+P(V4,s.Tc))/2),{s:24,w:700});
+ const idx=Math.min(pts.length-1,Math.floor(s.t*pts.length));const q=pts[idx];c.fillStyle=T;c.beginPath();c.arc(X(q[0]),Y(q[1]),14,0,7);c.fill();
+ const step=Math.min(3,Math.floor(s.t*4)),names=['1. Memuai pada suhu panas: kalor masuk','2. Memuai tanpa kalor: suhu turun','3. Dimampatkan pada suhu dingin: kalor keluar','4. Dimampatkan tanpa kalor: suhu naik'];
+ // reservoir indicator
+ const rc=[ '#e5533d','#9aa6b8','#4a90e2','#9aa6b8'][step];c.fillStyle=rc;rr(1060,820,480,70,14);c.fill();txt(['sumber panas '+s.Th+' K','dibungkus penahan panas','sumber dingin '+s.Tc+' K','dibungkus penahan panas'][step],1300,855,{s:24,c:'#fff',w:700});
+ // cylinder
+ const vol=q[0]/Vm;c.fillStyle='#dfe9f8';rr(1160,240,280,580,12);c.fill();const ph=560*Math.min(1,vol*1.05);c.fillStyle='#fff3e6';c.fillRect(1175,820-ph,250,ph);c.fillStyle=B;c.fillRect(1170,820-ph-26,260,26);c.fillRect(1288,180,24,820-ph-26-180+26);
+ if(s.t>0)txt(names[step],W/2,40,{s:26,w:700,c:B});
+ const eff=1-s.Tc/s.Th,Wk=s.Q*eff,Qc=s.Q-Wk;
+ side(`<div class="card"><div class="f">efisiensi = 1 − suhu dingin ÷ suhu panas</div><b class="big">${f(eff*100)}%</b></div>
+ <div class="card">Kalor masuk: <b>${s.Q}</b> butir<br>Kalor keluar: <b>${f(Qc)}</b> butir<br>Usaha mesin: <b>${f(Wk)}</b> butir</div>
+ <div class="card o"><div class="f">aturan Carnot</div>${s.Q} ÷ ${s.Th} = ${f(Qc)} ÷ ${s.Tc}</div>
+ <div class="card f">Mesin bensin sungguhan hanya sekitar 25%, lebih kecil daripada batas Carnot, karena gesekan, kebocoran kalor, dan langkah yang terlalu cepat.</div>`);}
+function carnotGo(){stopAnim();M.t=0;const t0=performance.now();anim=requestAnimationFrame(function a(t){M.t=Math.min(0.999,(t-t0)/6000);drawCarnot();if(M.t<0.999)anim=requestAnimationFrame(a);});}
+// ---------------- UI
+function stopAnim(){if(anim)cancelAnimationFrame(anim);anim=null;}
+function vals(){const map={'k-a':K5.a,'k-b':K5.b,'w-NA':W5.NA,'w-NB':W5.NB,'w-q':W5.q,'m-Th':M.Th,'m-Tc':M.Tc,'m-Q':M.Q};for(const k in map)$(k).textContent=map[k];}
+function draw(){$('sub').textContent=SUB[tab];vals();if(tab==='kalor'){kalorInit();}else{stopAnim();(tab==='cara'?drawCara:drawCarnot)();}}
+const SET={'k-a':[K5,'a',1,1,12],'k-b':[K5,'b',1,0,12],'w-NA':[W5,'NA',1,1,6],'w-NB':[W5,'NB',1,1,6],'w-q':[W5,'q',1,0,12],'m-Th':[M,'Th',50,350,900],'m-Tc':[M,'Tc',50,200,600],'m-Q':[M,'Q',20,20,300]};
+for(const id in SET){const [o,k,st,lo,hi]=SET[id];[-1,1].forEach(d=>{$(id+(d<0?'-':'+')).onclick=()=>{o[k]=Math.max(lo,Math.min(hi,o[k]+d*st));if(o===M){if(M.Tc>=M.Th)M.Tc=M.Th-50;M.t=0;}draw();};});}
+$('k-go').onclick=()=>{K5.on=true;};$('k-re').onclick=()=>kalorInit();$('m-go').onclick=carnotGo;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='c-'+tab));draw();});
+document.addEventListener('keydown',e=>e.stopPropagation());
+const fit=()=>{const s=Math.min(innerWidth/1280,innerHeight/720);$('stage').style.transform=`scale(${s})`;};
+addEventListener('resize',fit);fit();draw();
+}
+</script></body></html>

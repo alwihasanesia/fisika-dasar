@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Laboratorium Listrik dan Magnet</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:"Segoe UI",Roboto,system-ui,sans-serif;color:#16203a}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+h2{position:absolute;left:30px;top:14px;margin:0;font-size:32px;color:#1552a3;font-weight:800}
+.tabs{position:absolute;right:24px;top:16px;display:flex;gap:8px}
+.tabs button.on{background:#1552a3;border-color:#1552a3;color:#fff}
+.sub{position:absolute;left:32px;top:58px;font-size:18px;color:#3d4a66;width:1220px}
+canvas{position:absolute;left:30px;top:92px;width:820px;height:540px;background:#f4f8ff;border-radius:16px}
+.side{position:absolute;left:870px;top:92px;width:380px;height:540px;display:flex;flex-direction:column;gap:10px}
+.card{background:#eef6ff;border-radius:14px;padding:12px 16px;font-size:18px;line-height:1.45}
+.card.o{background:#fff3e6}
+.card b.big{font-size:30px;color:#1552a3}
+.card .f{font-size:16px;color:#3d4a66}
+.ok{color:#2e8b3e;font-weight:800}
+.ctrl{position:absolute;left:24px;right:24px;top:646px;height:62px;display:flex;align-items:center;gap:14px;background:#f4f7fc;border-radius:16px;padding:0 14px;font-size:17px}
+button,select{font-weight:700;font-size:17px;font-family:inherit;height:44px;padding:0 14px;border-radius:12px;border:2px solid #c9d6ec;background:#fff;color:#16203a;cursor:pointer}
+button.p{background:#1552a3;border-color:#1552a3;color:#fff}
+button.o{background:#f4812e;border-color:#f4812e;color:#fff}
+.st{display:flex;align-items:center;gap:4px}
+.st button{width:38px;padding:0}
+.st span.v{min-width:44px;text-align:center;font-weight:800;font-size:20px}
+.lb{font-size:15px;color:#3d4a66;line-height:1.1}
+.pane{display:none;gap:14px;align-items:center}.pane.on{display:flex}
+</style></head><body><div id="stage">
+<h2>Laboratorium Listrik dan Magnet</h2>
+<div class="tabs"><button data-t="medan" class="on">Medan</button><button data-t="rang">Rangkaian</button><button data-t="motor">Motor</button><button data-t="gen">Generator</button></div>
+<div class="sub" id="sub"></div>
+<canvas id="cv" width="1640" height="1080"></canvas>
+<div class="side" id="side"></div>
+<div class="ctrl">
+ <div class="pane on" id="c-medan">
+  <span class="lb">Muatan A</span><button id="q-a">+</button>
+  <span class="lb">Muatan B</span><button id="q-b">−</button>
+  <span class="lb">Geser muatan dengan jari atau tetikus.</span>
+ </div>
+ <div class="pane" id="c-rang">
+  <div class="st"><span class="lb">Tegangan<br>baterai (V)</span><button id="r-V-">−</button><span class="v" id="r-V">6</span><button id="r-V+">+</button></div>
+  <div class="st"><span class="lb">Hambatan<br>lampu (Ω)</span><button id="r-R-">−</button><span class="v" id="r-R">12</span><button id="r-R+">+</button></div>
+  <div class="st"><span class="lb">Lampu<br>berderet</span><button id="r-n-">−</button><span class="v" id="r-n">1</span><button id="r-n+">+</button></div>
+ </div>
+ <div class="pane" id="c-motor">
+  <div class="st"><span class="lb">Arus</span><button id="m-I-">−</button><span class="v" id="m-I">2</span><button id="m-I+">+</button></div>
+  <div class="st"><span class="lb">Kuat<br>magnet</span><button id="m-B-">−</button><span class="v" id="m-B">2</span><button id="m-B+">+</button></div>
+  <button id="m-kom" class="p">Komutator: ON</button><button class="o" id="m-go">Nyalakan</button><button id="m-re">Ulang</button>
+ </div>
+ <div class="pane" id="c-gen">
+  <div class="st"><span class="lb">Putaran<br>per sekon</span><button id="g-w-">−</button><span class="v" id="g-w">1</span><button id="g-w+">+</button></div>
+  <div class="st"><span class="lb">Banyak<br>lilitan</span><button id="g-N-">−</button><span class="v" id="g-N">10</span><button id="g-N+">+</button></div>
+ </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),W=1640,H=1080;
+const B='#1552a3',J='#f4812e',K='#ffdc59',T='#16203a',G='#3d4a66';
+const f=(n,d=1)=>{const p=Math.pow(10,d);return (n<0?'−':'')+(Math.round(Math.abs(n)*p)/p).toString().replace('.',',');};
+let tab='medan',anim=null;
+function txt(s,x,y,o={}){c.font=`${o.w||600} ${o.s||26}px Segoe UI,Roboto,sans-serif`;c.fillStyle=o.c||T;c.textAlign=o.a||'center';c.textBaseline=o.b||'middle';c.fillText(s,x,y);}
+function rr(x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);}
+function line(x1,y1,x2,y2,col,w){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();}
+function arrow(x1,y1,x2,y2,col,w){line(x1,y1,x2,y2,col,w);const a=Math.atan2(y2-y1,x2-x1),h=8+w*2;c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));c.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));c.fill();}
+function dot(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill();}
+function side(h){$('side').innerHTML=h;}
+function stopAnim(){if(anim)cancelAnimationFrame(anim);anim=null;}
+const SUB={medan:'Garis gaya Faraday: keluar dari muatan positif, masuk ke muatan negatif. Garis rapat berarti medan kuat.',
+rang:'Baterai menaikkan muatan ke puncak bukit listrik; lampu mengubah energinya menjadi cahaya dan panas.',
+motor:'Kawat berarus di antara kutub magnet terdorong. Dua sisi kumparan terdorong berlawanan sehingga timbul torsi.',
+gen:'Kumparan diputar di antara kutub magnet. Banyaknya garis gaya yang menembus kumparan berubah, sehingga timbul tegangan.'};
+// ================= MEDAN
+const Q=[{x:560,y:540,q:1},{x:1080,y:540,q:-1}];let drag=-1;
+function E(x,y){let ex=0,ey=0;for(const p of Q){const dx=x-p.x,dy=y-p.y,r2=dx*dx+dy*dy,r3=Math.pow(r2,1.5)+1e-9;ex+=p.q*dx/r3;ey+=p.q*dy/r3;}return [ex,ey];}
+function drawMedan(){c.clearRect(0,0,W,H);
+ const src=Q.some(p=>p.q>0)?Q.filter(p=>p.q>0):Q;const dir=Q.some(p=>p.q>0)?1:-1;
+ c.strokeStyle='#7fa6dd';c.lineWidth=3;
+ for(const p of src){for(let k=0;k<16;k++){const a=2*Math.PI*(k+0.5)/16;let x=p.x+32*Math.cos(a),y=p.y+32*Math.sin(a);c.beginPath();c.moveTo(x,y);let mid=null;
+  for(let s=0;s<900;s++){const [ex,ey]=E(x,y),m=Math.hypot(ex,ey);if(m===0)break;x+=dir*6*ex/m;y+=dir*6*ey/m;c.lineTo(x,y);if(s==40)mid=[x,y,dir*ex/m,dir*ey/m];
+   if(x<0||x>W||y<0||y>H)break;if(Q.some(o=>o!==p&&Math.hypot(x-o.x,y-o.y)<30))break;}
+  c.stroke();if(mid){c.fillStyle='#7fa6dd';const[mx,my,ux,uy]=mid;c.beginPath();c.moveTo(mx+ux*12,my+uy*12);c.lineTo(mx-ux*8-uy*8,my-uy*8+ux*8);c.lineTo(mx-ux*8+uy*8,my-uy*8-ux*8);c.fill();}}}
+ const dx=Q[1].x-Q[0].x,dy=Q[1].y-Q[0].y,r=Math.hypot(dx,dy),F=Q[0].q*Q[1].q*4e6/(r*r);const ux=dx/r,uy=dy/r,L=Math.min(220,Math.abs(F)*6);
+ // force arrows: positive F = repulsion
+ const s0=F>0?-1:1;arrow(Q[0].x,Q[0].y,Q[0].x+s0*ux*(40+L),Q[0].y+s0*uy*(40+L),'#2e8b3e',7);arrow(Q[1].x,Q[1].y,Q[1].x-s0*ux*(40+L),Q[1].y-s0*uy*(40+L),'#2e8b3e',7);
+ for(const p of Q){dot(p.x,p.y,30,p.q>0?J:B);txt(p.q>0?'+':'−',p.x,p.y+2,{s:44,w:800,c:'#fff'});}
+ side(`<div class="card"><div class="f">jarak antarmuatan</div><b class="big">${f(r/100,1)} petak</b></div>
+ <div class="card o">${F>0?'Muatan sejenis: <b>tolak-menolak</b>. Garis-garisnya berdesakan di tengah.':'Muatan tidak sejenis: <b>tarik-menarik</b>. Garis-garisnya seperti tali karet yang memendek.'}</div>
+ <div class="card">Gaya (panah hijau): <b>${f(Math.pow(5/(r/100),2),2)}</b> kali gaya pada jarak 5 petak<br><span class="f">Jarak dua kali lipat → gaya menjadi seperempat.</span></div>`);}
+function pos(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];}
+cv.addEventListener('pointerdown',e=>{if(tab!=='medan')return;const[x,y]=pos(e);drag=Q.findIndex(p=>Math.hypot(p.x-x,p.y-y)<70);if(drag>=0)cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(drag<0)return;const[x,y]=pos(e);Q[drag].x=Math.max(60,Math.min(W-60,x));Q[drag].y=Math.max(60,Math.min(H-60,y));const o=Q[1-drag];if(Math.hypot(Q[drag].x-o.x,Q[drag].y-o.y)<90){const a=Math.atan2(Q[drag].y-o.y,Q[drag].x-o.x);Q[drag].x=o.x+90*Math.cos(a);Q[drag].y=o.y+90*Math.sin(a);}drawMedan();});
+cv.addEventListener('pointerup',()=>drag=-1);
+// ================= RANGKAIAN
+const RG={V:6,R:12,n:1,ph:0};
+function drawRang(){c.clearRect(0,0,W,H);const Rt=RG.R*RG.n,I=RG.V/Rt,P=RG.V*I,Pl=P/RG.n;
+ const x0=260,y0=200,x1=1380,y1=860;c.strokeStyle=G;c.lineWidth=10;rr(x0,y0,x1-x0,y1-y0,40);c.stroke();
+ // battery left
+ c.fillStyle='#fff';c.fillRect(x0-50,450,100,180);c.fillStyle=B;rr(x0-45,470,90,150,12);c.fill();c.fillStyle=K;c.fillRect(x0-20,452,40,20);txt(RG.V+' V',x0,545,{s:30,w:800,c:'#fff'});
+ // lamps top
+ for(let k=0;k<RG.n;k++){const lx=x0+(x1-x0)*(k+1)/(RG.n+1);const br=Math.min(1,Pl/6);
+  const g=c.createRadialGradient(lx,y0,10,lx,y0,40+120*br);g.addColorStop(0,`rgba(255,220,89,${0.2+0.8*br})`);g.addColorStop(1,'rgba(255,220,89,0)');c.fillStyle=g;c.beginPath();c.arc(lx,y0,40+120*br,0,7);c.fill();
+  dot(lx,y0,38,`rgb(255,${Math.round(240-80*(1-br))},${Math.round(150*(1-br))})`);c.strokeStyle=T;c.lineWidth=4;c.beginPath();c.arc(lx,y0,38,0,7);c.stroke();txt(RG.R+' Ω',lx,y0+75,{s:24,c:G});}
+ // moving charges
+ const per=2*((x1-x0)+(y1-y0));const N=36;
+ for(let k=0;k<N;k++){let s=(k/N*per+RG.ph)%per,x,y;const w=x1-x0,h=y1-y0;
+  if(s<h){x=x0;y=y1-s;}else if((s-=h)<w){x=x0+s;y=y0;}else if((s-=w)<h){x=x1;y=y0+s;}else{s-=h;x=x1-s;y=y1;}dot(x,y,9,J);}
+ txt('arus',(x0+x1)/2,y1+50,{s:26,c:G});
+ side(`<div class="card"><div class="f">arus = tegangan ÷ hambatan</div><b class="big">${f(I,2)} A</b></div>
+ <div class="card"><div class="f">daya = tegangan × arus</div><b class="big">${f(P,2)} W</b></div>
+ <div class="card o">Hambatan seluruhnya: ${RG.n} × ${RG.R} = <b>${Rt} Ω</b><br>Daya tiap lampu: <b>${f(Pl,2)} W</b></div>
+ <div class="card f">Titik oranye adalah muatan yang beredar. Muatan tidak habis di lampu; yang berubah adalah energinya.</div>`);}
+function rangLoop(){stopAnim();let last=performance.now();anim=requestAnimationFrame(function a(t){const I=RG.V/(RG.R*RG.n);RG.ph+=(t-last)/1000*I*400;last=t;drawRang();anim=requestAnimationFrame(a);});}
+// ================= MOTOR
+const MT={I:2,B:2,kom:true,on:false,th:0.3,om:0};
+function torque(th){const s=Math.cos(th);let i=MT.I;if(MT.kom&&s<0)i=-i;return {t:MT.B*i*2*s, i};}
+function drawMotor(){c.clearRect(0,0,W,H);
+ c.fillStyle=J;rr(80,280,180,520,16);c.fill();txt('U',170,540,{s:60,w:800,c:'#fff'});c.fillStyle=B;rr(W-260,280,180,520,16);c.fill();txt('S',W-170,540,{s:60,w:800,c:'#fff'});
+ for(let k=0;k<5;k++){const y=340+k*100;c.setLineDash([12,12]);line(270,y,W-270,y,'#e0b800',3);c.setLineDash([]);}
+ // coil seen from top: axis vertical at center (view from above: sides at ±R*cos? ) use side view rotation about vertical axis
+ const cx=W/2,cy=540,R=260;const th=MT.th;const {t:tq,i}=torque(th);
+ // coil end view: line segment through center at angle th (looking along the axis)
+ const x1=cx+R*Math.cos(th),y1=cy-R*Math.sin(th),x2=cx-R*Math.cos(th),y2=cy+R*Math.sin(th);
+ line(x1,y1,x2,y2,'#c9a227',10);dot(cx,cy,16,T);
+ // sides with current symbols
+ const on=MT.on;const sgn=i>0?1:-1;
+ function side_(x,y,dirOut){dot(x,y,30,'#fff');c.strokeStyle=T;c.lineWidth=4;c.beginPath();c.arc(x,y,30,0,7);c.stroke();if(!on)return;if(dirOut)dot(x,y,8,T);else{line(x-14,y-14,x+14,y+14,T,5);line(x-14,y+14,x+14,y-14,T,5);}}
+ side_(x1,y1,sgn>0);side_(x2,y2,sgn<0);
+ if(on){const Fm=MT.B*Math.abs(MT.I)*25;arrow(x1,y1,x1,y1-sgn*Fm,'#2e8b3e',7);arrow(x2,y2,x2,y2+sgn*Fm,'#2e8b3e',7);}
+ txt('kumparan dilihat dari ujung poros',cx,900,{s:24,c:G});
+ const rps=MT.om/(2*Math.PI);
+ side(`<div class="card"><div class="f">torsi sekarang</div><b class="big">${f(on?tq:0,1)}</b></div>
+ <div class="card"><div class="f">kecepatan putar</div><b class="big">${f(Math.abs(rps)*60,0)} putaran/menit</b></div>
+ <div class="card o">Komutator <b>${MT.kom?'ON':'OFF'}</b>: ${MT.kom?'arus dibalik setiap setengah putaran, kumparan terus berputar.':'tanpa pembalik arus, kumparan hanya berayun lalu berhenti tegak.'}</div>
+ <div class="card f">Panah hijau: gaya pada kedua sisi kumparan. Titik = arus keluar layar, silang = arus masuk layar.</div>`);}
+function motorLoop(){stopAnim();let last=performance.now();anim=requestAnimationFrame(function a(t){const dt=Math.min(0.03,(t-last)/1000);last=t;
+ if(MT.on){for(let k=0;k<10;k++){const h=dt/10;const tq=torque(MT.th).t;MT.om+=(tq*3-0.8*MT.om)*h;MT.th+=MT.om*h;}}drawMotor();anim=requestAnimationFrame(a);});}
+// ================= GENERATOR
+const GN={w:1,N:10,t:0,hist:[]};
+function drawGen(){c.clearRect(0,0,W,H);
+ c.fillStyle=J;rr(60,160,120,440,16);c.fill();txt('U',120,380,{s:50,w:800,c:'#fff'});c.fillStyle=B;rr(780,160,120,440,16);c.fill();txt('S',840,380,{s:50,w:800,c:'#fff'});
+ for(let k=0;k<5;k++){const y=220+k*80;c.setLineDash([10,10]);line(190,y,770,y,'#e0b800',3);c.setLineDash([]);}
+ const om=2*Math.PI*GN.w,th=om*GN.t,cx=480,cy=380,R=200;
+ line(cx+R*Math.cos(th),cy-R*Math.sin(th),cx-R*Math.cos(th),cy+R*Math.sin(th),'#c9a227',10);dot(cx,cy,14,T);
+ const flux=Math.sin(th),emf=GN.N*GN.w*Math.cos(th)*0.6;
+ // lamp
+ const br=Math.min(1,Math.abs(emf)/12);const lx=1250,ly=330;const g=c.createRadialGradient(lx,ly,10,lx,ly,40+150*br);g.addColorStop(0,`rgba(255,220,89,${0.15+0.85*br})`);g.addColorStop(1,'rgba(255,220,89,0)');c.fillStyle=g;c.beginPath();c.arc(lx,ly,40+150*br,0,7);c.fill();
+ dot(lx,ly,44,`rgb(255,${Math.round(240-80*(1-br))},${Math.round(150*(1-br))})`);c.strokeStyle=T;c.lineWidth=4;c.beginPath();c.arc(lx,ly,44,0,7);c.stroke();
+ // graph
+ GN.hist.push(emf);if(GN.hist.length>600)GN.hist.shift();
+ const gx=80,gy=820,gw=W-160;line(gx,gy,gx+gw,gy,G,2);txt('tegangan',gx+10,gy-200,{s:22,a:'left',c:G});
+ c.strokeStyle=J;c.lineWidth=4;c.beginPath();GN.hist.forEach((v,k)=>{const x=gx+gw*k/600,y=gy-v*10;k?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();
+ side(`<div class="card"><div class="f">tegangan sekarang</div><b class="big">${f(emf,1)} V</b></div>
+ <div class="card"><div class="f">tegangan terbesar</div><b class="big">${f(GN.N*GN.w*0.6,1)} V</b></div>
+ <div class="card o">Putaran lebih cepat atau lilitan lebih banyak → tegangan lebih besar. Arahnya berbalik setiap setengah putaran: <b>listrik bolak-balik</b>.</div>
+ <div class="card f">Tegangan terbesar muncul saat kumparan sejajar garis gaya, yaitu ketika banyaknya garis yang menembus kumparan berubah paling cepat.</div>`);}
+function genLoop(){stopAnim();let last=performance.now();anim=requestAnimationFrame(function a(t){GN.t+=(t-last)/1000*0.5;last=t;drawGen();anim=requestAnimationFrame(a);});}
+// ================= UI
+function vals(){const m={'r-V':RG.V,'r-R':RG.R,'r-n':RG.n,'m-I':MT.I,'m-B':MT.B,'g-w':GN.w,'g-N':GN.N};for(const k in m)$(k).textContent=m[k];}
+function draw(){$('sub').textContent=SUB[tab];vals();stopAnim();if(tab==='medan')drawMedan();else if(tab==='rang')rangLoop();else if(tab==='motor')motorLoop();else genLoop();}
+const SET={'r-V':[RG,'V',1.5,1.5,12],'r-R':[RG,'R',2,2,24],'r-n':[RG,'n',1,1,3],'m-I':[MT,'I',1,1,5],'m-B':[MT,'B',1,1,3],'g-w':[GN,'w',0.5,0.5,3],'g-N':[GN,'N',10,10,40]};
+for(const id in SET){const [o,k,st,lo,hi]=SET[id];[-1,1].forEach(d=>{$(id+(d<0?'-':'+')).onclick=()=>{o[k]=Math.max(lo,Math.min(hi,Math.round((o[k]+d*st)*10)/10));if(o===GN)GN.hist=[];vals();if(tab==='medan')drawMedan();};});}
+$('q-a').onclick=()=>{Q[0].q*=-1;$('q-a').textContent=Q[0].q>0?'+':'−';drawMedan();};
+$('q-b').onclick=()=>{Q[1].q*=-1;$('q-b').textContent=Q[1].q>0?'+':'−';drawMedan();};
+$('m-kom').onclick=()=>{MT.kom=!MT.kom;$('m-kom').textContent='Komutator: '+(MT.kom?'ON':'OFF');};
+$('m-go').onclick=()=>{MT.on=!MT.on;$('m-go').textContent=MT.on?'Matikan':'Nyalakan';};
+$('m-re').onclick=()=>{MT.on=false;MT.th=0.3;MT.om=0;$('m-go').textContent='Nyalakan';};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='c-'+tab));draw();});
+document.addEventListener('keydown',e=>e.stopPropagation());
+const fit=()=>{const s=Math.min(innerWidth/1280,innerHeight/720);$('stage').style.transform=`scale(${s})`;};
+addEventListener('resize',fit);fit();draw();
+}
+</script></body></html>

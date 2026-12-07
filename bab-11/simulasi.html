@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Laboratorium Ruang-Waktu</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:"Segoe UI",Roboto,system-ui,sans-serif;color:#16203a}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+h2{position:absolute;left:30px;top:14px;margin:0;font-size:30px;color:#1552a3;font-weight:800}
+.tabs{position:absolute;right:24px;top:16px;display:flex;gap:6px}
+.tabs button{font-size:15px;padding:0 10px}
+.tabs button.on{background:#1552a3;border-color:#1552a3;color:#fff}
+.sub{position:absolute;left:32px;top:58px;font-size:17px;color:#3d4a66;width:1220px}
+canvas{position:absolute;left:30px;top:92px;width:820px;height:540px;background:#f4f8ff;border-radius:16px}
+.side{position:absolute;left:870px;top:92px;width:380px;height:540px;display:flex;flex-direction:column;gap:10px}
+.card{background:#eef6ff;border-radius:14px;padding:12px 16px;font-size:18px;line-height:1.45}
+.card.o{background:#fff3e6}
+.card b.big{font-size:30px;color:#1552a3}
+.card .f{font-size:16px;color:#3d4a66}
+.ctrl{position:absolute;left:24px;right:24px;top:646px;height:62px;display:flex;align-items:center;gap:14px;background:#f4f7fc;border-radius:16px;padding:0 14px;font-size:17px}
+button,select{font-weight:700;font-size:17px;font-family:inherit;height:44px;padding:0 14px;border-radius:12px;border:2px solid #c9d6ec;background:#fff;color:#16203a;cursor:pointer}
+button.p{background:#1552a3;border-color:#1552a3;color:#fff}
+button.o{background:#f4812e;border-color:#f4812e;color:#fff}
+.lb{font-size:15px;color:#3d4a66;line-height:1.1}
+.pane{display:none;gap:14px;align-items:center}.pane.on{display:flex}
+</style></head><body><div id="stage">
+<h2>Laboratorium Ruang-Waktu</h2>
+<div class="tabs"><button data-t="peta" class="on">Peta Ruang-Waktu</button><button data-t="seren">Keserentakan</button><button data-t="jam">Jam Cahaya</button><button data-t="kembar">Si Kembar</button><button data-t="dop">Doppler Cahaya</button></div>
+<div class="sub" id="sub"></div>
+<canvas id="cv" width="1640" height="1080"></canvas>
+<div class="side" id="side"></div>
+<div class="ctrl">
+ <div class="pane on" id="c-peta">
+  <span class="lb">Kecepatan<br>benda</span>
+  <select id="p-v"><option value="0">diam</option><option value="0.25">¼ cahaya</option><option value="0.5" selected>½ cahaya</option><option value="0.75">¾ cahaya</option></select>
+  <button class="o" id="p-go">Jalankan</button><button id="p-re">Ulang</button>
+ </div>
+ <div class="pane" id="c-seren">
+  <span class="lb">Kecepatan<br>gerbong</span>
+  <select id="s-v"><option value="0">diam</option><option value="0.3333" selected>⅓ cahaya</option><option value="0.5">½ cahaya</option><option value="0.6">⅗ cahaya</option></select>
+  <span class="lb">Dilihat<br>dari</span>
+  <select id="s-f"><option value="peron">peron</option><option value="gerbong">dalam gerbong</option></select>
+  <button class="o" id="s-go">Nyalakan lampu</button>
+ </div>
+ <div class="pane" id="c-jam">
+  <span class="lb">Kecepatan<br>kereta</span>
+  <select id="j-v"><option value="0">diam</option><option value="0.6" selected>⅗ cahaya (3–4–5)</option><option value="0.8">⅘ cahaya</option><option value="0.923077">¹²⁄₁₃ cahaya</option></select>
+  <button class="o" id="j-go">Jeda</button><button id="j-re">Ulang</button>
+ </div>
+ <div class="pane" id="c-kembar">
+  <span class="lb">Perjalanan</span>
+  <select id="k-v"><option value="0.6,3">bintang 3 tahun cahaya, ⅗ cahaya</option><option value="0.8,4" selected>bintang 4 tahun cahaya, ⅘ cahaya</option><option value="0.923077,12">bintang 12 tahun cahaya, ¹²⁄₁₃ cahaya</option></select>
+  <button class="o" id="k-go">Berangkat</button><button id="k-re">Ulang</button>
+ </div>
+ <div class="pane" id="c-dop">
+  <span class="lb">Gerak<br>pesawat</span>
+  <select id="d-v"><option value="0.6" selected>menjauh ⅗ cahaya</option><option value="0.8">menjauh ⅘ cahaya</option><option value="-0.6">mendekat ⅗ cahaya</option><option value="-0.8">mendekat ⅘ cahaya</option></select>
+  <button class="o" id="d-go">Kirim kilatan</button>
+ </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),W=1640,H=1080;
+const B='#1552a3',J='#f4812e',K='#e0a800',T='#16203a',G='#3d4a66',LB='#dfe9f8';
+const f=(n,d=1)=>{const p=Math.pow(10,d);return (n<0?'−':'')+(Math.round(Math.abs(n)*p)/p).toString().replace('.',',');};
+let tab='peta',anim=null;
+function txt(s,x,y,o={}){c.font=`${o.w||600} ${o.s||26}px Segoe UI,Roboto,sans-serif`;c.fillStyle=o.c||T;c.textAlign=o.a||'center';c.textBaseline=o.b||'middle';c.fillText(s,x,y);}
+function line(x1,y1,x2,y2,col,w,d){c.strokeStyle=col;c.lineWidth=w;c.setLineDash(d||[]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([]);}
+function dot(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill();}
+function rr(x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);}
+function side(h){$('side').innerHTML=h;}
+function stopAnim(){if(anim)cancelAnimationFrame(anim);anim=null;}
+function loop(step){stopAnim();let last=performance.now();anim=requestAnimationFrame(function a(t){const dt=Math.min(0.05,(t-last)/1000);last=t;if(step(dt)!==false)anim=requestAnimationFrame(a);else anim=null;});}
+// diagram helper: map (x,t) to pixel
+function grid(o){ // o: x0,x1,t0,t1,px,py,pw,ph
+ const sx=o.pw/(o.x1-o.x0),st=o.ph/(o.t1-o.t0),s=Math.min(sx,st);o.s=s;
+ o.X=x=>o.px+(x-o.x0)*s;o.Y=t=>o.py+o.ph-(t-o.t0)*s;
+ c.fillStyle='#fff';c.fillRect(o.X(o.x0),o.Y(o.t1),(o.x1-o.x0)*s,(o.t1-o.t0)*s);
+ for(let x=Math.ceil(o.x0);x<=o.x1;x++)line(o.X(x),o.Y(o.t0),o.X(x),o.Y(o.t1),LB,2);
+ for(let t=Math.ceil(o.t0);t<=o.t1;t++)line(o.X(o.x0),o.Y(t),o.X(o.x1),o.Y(t),LB,2);
+ line(o.X(o.x0),o.Y(0),o.X(o.x1)+20,o.Y(0),G,3);line(o.X(0),o.Y(o.t0),o.X(0),o.Y(o.t1)-20,G,3);
+ if(o.lx!==false)txt(o.lx||'tempat (petak)',o.X(o.x1)-90,o.Y(0)+30,{s:22,c:G});
+ txt(o.lt||'waktu (ketukan)',o.X(0)+10,o.Y(o.t1)-34,{s:22,c:G,a:'left'});
+ return o;}
+const SUB={peta:'Tempat digambar mendatar, waktu ke atas. Setiap benda meninggalkan jejak. Cahaya menempuh 1 petak setiap ketukan, jadi jejaknya miring 45°.',
+seren:'Lampu di tengah gerbong menyala sekejap. Kapan kilatan sampai di ujung belakang dan ujung depan? Bandingkan pandangan orang di peron dan penumpang.',
+jam:'Jam cahaya: cahaya memantul di antara dua cermin berjarak 4 petak. Satu kali jalan = satu detak. Dari peron, jalan cahaya miring.',
+kembar:'Hasan tinggal di Bumi; Husain pergi ke bintang lalu pulang. Titik-titik menandai ulang tahun masing-masing.',
+dop:'Pesawat mengirim kilatan setiap 1 ketukan menurut jamnya. Seberapa sering kilatan sampai di Bumi?'};
+// ================= PETA
+const PT={v:0.5,t:0,on:false};
+function drawPeta(){c.clearRect(0,0,W,H);
+ const o=grid({x0:-2,x1:10,t0:0,t1:8,px:70,py:60,pw:1500,ph:720});
+ c.fillStyle='rgba(244,129,46,0.08)';c.beginPath();c.moveTo(o.X(0),o.Y(0));c.lineTo(o.X(8),o.Y(8));c.lineTo(o.X(-2),o.Y(8));c.lineTo(o.X(-2),o.Y(2));c.closePath();c.fill();
+ line(o.X(0),o.Y(0),o.X(8),o.Y(8),K,4,[14,10]);line(o.X(0),o.Y(0),o.X(-2),o.Y(2),K,4,[14,10]);txt('cahaya',o.X(7.6),o.Y(7.9),{s:22,c:'#a07800'});
+ const tt=PT.t;
+ line(o.X(1),o.Y(0),o.X(1),o.Y(tt),B,6);txt('kursi',o.X(1)+44,o.Y(Math.max(tt,0.6))-10,{s:22,c:B});
+ line(o.X(0),o.Y(0),o.X(PT.v*tt),o.Y(tt),J,6);dot(o.X(PT.v*tt),o.Y(tt),12,J);
+ if(tt>0)line(o.X(-2),o.Y(tt),o.X(10),o.Y(tt),'#9fb3d6',2,[6,8]);
+ // strip ruang
+ const y0=900;c.fillStyle='#fff';rr(70,y0-50,1500,110,18);c.fill();
+ txt('ruang pada ketukan '+f(tt,1),820,y0-26,{s:22,c:G});
+ for(let x=-2;x<=10;x++){line(o.X(x),y0+20,o.X(x),y0+40,G,2);txt(String(x).replace('-','−'),o.X(x),y0+52,{s:18,c:G});}
+ dot(o.X(1),y0,16,B);dot(o.X(PT.v*tt),y0,16,J);dot(o.X(Math.min(tt,10)),y0,10,K);
+ const fv={0:'diam',0.25:'¼',0.5:'½',0.75:'¾'}[PT.v];
+ side(`<div class="card"><div class="f">kecepatan benda jingga</div><b class="big">${PT.v?fv+' petak/ketukan':'diam'}</b></div>
+ <div class="card o">Waktu: <b>${f(tt,1)} ketukan</b><br>Benda di petak <b>${f(PT.v*tt,2)}</b>, cahaya di petak <b>${f(tt,1)}</b>.</div>
+ <div class="card f">Makin cepat benda, makin miring jejaknya. Tidak ada jejak benda yang lebih landai daripada jejak cahaya: daerah jingga muda adalah masa depan yang dapat dicapai dari titik awal.</div>`);}
+// ================= KESERENTAKAN
+const SR={v:1/3,fr:'peron',t:0,on:false};
+function lor(x,t,v){const g=1/Math.sqrt(1-v*v);return [g*(x-v*t),g*(t-v*x)];}
+function drawSeren(){c.clearRect(0,0,W,H);
+ const v=SR.v,L=4,g=1/Math.sqrt(1-v*v);
+ // peristiwa di kerangka peron
+ const tA=L/(1+v),xA=-L+v*tA,tB=L/(1-v),xB=L+v*tB;
+ let A=[xA,tA],Bv=[xB,tB],ends,lamp,frame=SR.fr;
+ if(frame==='gerbong'){A=lor(xA,tA,v);Bv=lor(xB,tB,v);}
+ const tmax=frame==='peron'?Math.max(tB,7)+0.5:L*g+2;
+ const o=grid({x0:-6,x1:frame==='peron'?14:7,t0:0,t1:Math.min(tmax,16),px:70,py:300,pw:1500,ph:700,lx:'tempat'});
+ const tt=Math.min(SR.t,o.t1);
+ // jejak ujung
+ const endAt=(sgn,t)=>frame==='peron'?sgn*L+v*t:sgn*L*g;
+ const pole=t=>frame==='peron'?-5:(-5*g - v*t); // tiang peron
+ line(o.X(endAt(-1,0)),o.Y(0),o.X(endAt(-1,o.t1)),o.Y(o.t1),B,5);line(o.X(endAt(1,0)),o.Y(0),o.X(endAt(1,o.t1)),o.Y(o.t1),B,5);
+ line(o.X(0),o.Y(0),o.X(frame==='peron'?v*o.t1:0),o.Y(o.t1),B,2,[4,8]);
+ // cahaya sampai t
+ const tl=Math.min(tt,A[1]),tr=Math.min(tt,Bv[1]);
+ if(SR.on||SR.t>0){line(o.X(0),o.Y(0),o.X(-tl),o.Y(tl),K,5);line(o.X(0),o.Y(0),o.X(tr),o.Y(tr),K,5);}
+ if(tt>=A[1]){dot(o.X(A[0]),o.Y(A[1]),13,J);txt('A',o.X(A[0])-30,o.Y(A[1]),{s:26,w:800,c:J});}
+ if(tt>=Bv[1]){dot(o.X(Bv[0]),o.Y(Bv[1]),13,J);txt('B',o.X(Bv[0])+30,o.Y(Bv[1]),{s:26,w:800,c:J});}
+ if(tt>=Bv[1]&&Math.abs(A[1]-Bv[1])>0.01){const m=(Bv[1]-A[1])/(Bv[0]-A[0]);line(o.X(o.x0),o.Y(A[1]+m*(o.x0-A[0])),o.X(o.x1),o.Y(A[1]+m*(o.x1-A[0])),J,3,[12,10]);}
+ // strip gerbong di atas
+ const yS=150,sc=o.s;c.fillStyle='#fff';rr(70,40,1500,210,18);c.fill();
+ const xr=endAt(-1,tt),xf=endAt(1,tt),xl=frame==='peron'?v*tt:0;
+ c.fillStyle='#dbe7fb';rr(o.X(xr),yS-50,(xf-xr)*sc,100,14);c.fill();c.strokeStyle=B;c.lineWidth=5;c.stroke();
+ dot(o.X(xl),yS-38,12,'#ffd84d');
+ if(SR.t>0){const pl=Math.max(-tt,frame==='peron'?xr:-L*g),pr=Math.min(tt,xf);if(tt<A[1]||frame==='gerbong'&&tt<A[1])dot(o.X(-tt),yS,10,K);if(tt<Bv[1])dot(o.X(tt),yS,10,K);}
+ if(tt>=A[1])dot(o.X(xr),yS,14,J);if(tt>=Bv[1])dot(o.X(xf),yS,14,J);
+ const px=frame==='peron'?-5:-5*g-v*tt;line(o.X(px),yS+60,o.X(px),yS-60,G,4);txt('peron',o.X(px),yS+82,{s:20,c:G});
+ txt('ketukan '+f(tt,2)+(frame==='peron'?' (jam peron)':' (jam gerbong)'),820,62,{s:22,c:G});
+ const ser=Math.abs(A[1]-Bv[1])<0.01;
+ side(`<div class="card"><div class="f">dilihat dari</div><b class="big">${frame==='peron'?'peron':'dalam gerbong'}</b></div>
+ <div class="card o">Kilatan sampai di ujung belakang (A) pada ketukan <b>${f(A[1],2)}</b><br>dan di ujung depan (B) pada ketukan <b>${f(Bv[1],2)}</b>.</div>
+ <div class="card">${ser?'<b>Serentak!</b> Bagi pengamat ini, A dan B terjadi pada saat yang sama.':'<b>Tidak serentak.</b> Ujung belakang menyongsong kilatan, ujung depan menjauhinya. Garis putus-putus jingga adalah garis serentak penumpang.'}</div>
+ <div class="card f">Ganti pilihan “dilihat dari” untuk membandingkan. Kedua pengamat sama-sama benar.</div>`);}
+// ================= JAM CAHAYA
+const JM={v:0.6,t:0,on:true};
+function drawJam(){c.clearRect(0,0,W,H);
+ const v=JM.v,g=1/Math.sqrt(1-v*v),D=4,s=90,t=JM.t;
+ // kiri: dilihat penumpang
+ c.fillStyle='#fff';rr(40,60,520,900,20);c.fill();rr(600,60,1000,900,20);c.fill();
+ txt('dilihat penumpang',300,100,{s:26,w:800,c:B});txt('dilihat dari peron',1100,100,{s:26,w:800,c:B});
+ const yb=820,yt=yb-D*s;
+ const tp=t/g; // waktu jam kereta saat peron t
+ const ph=tp%(2*D),hp=ph<D?ph:2*D-ph;
+ line(220,yb,380,yb,B,10);line(220,yt,380,yt,B,10);
+ line(300,yb,300,yb-hp*s,K,4,[6,6]);dot(300,yb-hp*s,14,K);
+ txt('detak: '+Math.floor(tp/D),300,900,{s:28,w:800,c:J});
+ // kanan: peron
+ const xs=660,ph2=t%(2*D*g),hp2=ph2<D*g?ph2/g:(2*D*g-ph2)/g;
+ const scale=s;
+ // jejak zigzag dari awal
+ c.strokeStyle=K;c.lineWidth=4;c.setLineDash([8,8]);c.beginPath();
+ const steps=Math.floor(t/(D*g));let px=xs,py=yb;c.moveTo(px,py);
+ const xmax=xs+9.4*scale;
+ for(let k=0;k<=steps;k++){const tk=Math.min(t,(k+1)*D*g);const xk=v*tk,yk=(k%2===0)?(tk-k*D*g)/g:D-(tk-k*D*g)/g;const X=xs+xk*scale,Y=yb-yk*s;if(X>xmax)break;c.lineTo(X,Y);}
+ c.stroke();c.setLineDash([]);
+ const xm=v*t;let Xm=xs+xm*scale;
+ if(Xm>xmax){JM.t=0;}
+ line(Xm-80,yb,Xm+80,yb,B,10);line(Xm-80,yt,Xm+80,yt,B,10);dot(Xm,yb-hp2*s,14,K);
+ if(v>0){txt(`satu detak: ${f(D*g,2)} ketukan di peron`,1100,900,{s:24,c:G});}
+ txt('jam peron: '+f(t,1)+' ketukan',1100,140,{s:22,c:G});
+ const tri={0.6:'3–4–5',0.8:'(⅘): jalan 6⅔, maju 5⅓',0.923077:'5–12–13 diperbesar'}[v]||'';
+ side(`<div class="card"><div class="f">kecepatan kereta</div><b class="big">${v?f(v,2)+' cahaya':'diam'}</b></div>
+ <div class="card o">Satu detak jam cahaya:<br>bagi penumpang <b>4 ketukan</b>,<br>dari peron <b>${f(D*g,2)} ketukan</b>.</div>
+ <div class="card">Setiap ${f(g,2)} ketukan di peron, jam kereta maju 1 ketukan.<br>Waktu diri × waktu diri = waktu × waktu − jarak × jarak.</div>
+ <div class="card f">Untuk ⅗ cahaya: dalam 5 ketukan kereta maju 3 petak, cahaya menempuh 5 petak miring, jam kereta maju 4 (segitiga 3–4–5).</div>`);}
+// ================= KEMBAR
+const KB={v:0.8,D:4,t:0,on:false};
+function drawKembar(){c.clearRect(0,0,W,H);
+ const v=KB.v,D=KB.D,T1=D/v,g=1/Math.sqrt(1-v*v),Ttot=2*T1;
+ const o=grid({x0:-1,x1:D+1.5,t0:0,t1:Ttot+1,px:120,py:50,pw:900,ph:960,lx:'tempat (tahun cahaya)',lt:'waktu (tahun)'});
+ line(o.X(D),o.Y(0),o.X(D),o.Y(Ttot+1),'#9fb3d6',3,[10,8]);txt('bintang',o.X(D),o.Y(Ttot+1)-18,{s:22,c:G});
+ const t=Math.min(KB.t,Ttot);
+ line(o.X(0),o.Y(0),o.X(0),o.Y(t),B,6);
+ const xt=tt=>tt<=T1?v*tt:D-v*(tt-T1);
+ if(t>0){c.strokeStyle=J;c.lineWidth=6;c.beginPath();c.moveTo(o.X(0),o.Y(0));if(t>T1){c.lineTo(o.X(D),o.Y(T1));}c.lineTo(o.X(xt(t)),o.Y(t));c.stroke();}
+ const step=Ttot>20?2:1;
+ for(let y=step;y<=t+1e-9;y+=step)dot(o.X(0),o.Y(y),9,B);
+ const tau=t/g;for(let k=step;k<=tau+1e-9;k+=step){const tk=k*g;dot(o.X(xt(tk)),o.Y(tk),10,J);}
+ dot(o.X(xt(t)),o.Y(t),14,J);
+ txt('Hasan',o.X(0)-50,o.Y(Math.max(t,1)),{s:22,w:700,c:B});
+ // kotak umur
+ c.fillStyle='#fff';rr(1100,120,480,360,20);c.fill();
+ txt('Umur bertambah',1340,170,{s:26,w:800,c:B});
+ txt('Hasan (Bumi): '+f(t,1)+' tahun',1340,260,{s:28,c:B});txt('Husain (pesawat): '+f(tau,1)+' tahun',1340,330,{s:28,c:J});
+ if(t>=Ttot)txt('Bertemu kembali!',1340,420,{s:28,w:800,c:'#2e8b3e'});
+ txt(step===2?'titik = setiap 2 tahun':'titik = setiap tahun',1340,540,{s:22,c:G});
+ side(`<div class="card"><div class="f">perjalanan</div><b class="big">${D} tahun cahaya</b><div class="f">kecepatan ${f(v,3)} cahaya</div></div>
+ <div class="card o">Pergi ${f(T1,1)} tahun dan pulang ${f(T1,1)} tahun menurut Bumi.<br>Waktu diri Husain sekali jalan: √(${f(T1,1)}² − ${D}²) = <b>${f(T1/g,1)} tahun</b>.</div>
+ <div class="card">Saat bertemu: Hasan menua <b>${f(Ttot,0)}</b> tahun, Husain <b>${f(Ttot/g,0)}</b> tahun.</div>
+ <div class="card f">Jejak lurus Hasan memiliki waktu diri terpanjang. Jejak Husain berbelok di bintang.</div>`);}
+// ================= DOPPLER CAHAYA
+const DC={v:0.6,t:0,on:false};
+function drawDop(){c.clearRect(0,0,W,H);
+ const v=DC.v,g=1/Math.sqrt(1-v*v),away=v>0,X0=away?0.5:9;
+ const o=grid({x0:-0.5,x1:10,t0:0,t1:14,px:80,py:40,pw:1000,ph:980,lx:'tempat (petak)'});
+ const xs=tt=>X0+v*tt;
+ const t=DC.t;
+ line(o.X(0),o.Y(0),o.X(0),o.Y(14),B,6);txt('Bumi',o.X(0)+40,o.Y(13.6),{s:22,w:700,c:B});
+ let tEnd=14;if(!away)tEnd=Math.min(14,X0/(-v)-0.05);
+ line(o.X(xs(0)),o.Y(0),o.X(xs(Math.min(t,tEnd))),o.Y(Math.min(t,tEnd)),J,6);
+ const recv=[];
+ for(let k=1;k<30;k++){const te=k*g;if(te>tEnd)break;const xe=xs(te),ta=te+xe;
+  if(te<=t){dot(o.X(xe),o.Y(te),10,J);const tl=Math.min(t,ta);line(o.X(xe),o.Y(te),o.X(xe-(tl-te)),o.Y(tl),K,4);}
+  if(ta<=t&&ta<=14){dot(o.X(0),o.Y(ta),12,K);recv.push(ta);}}
+ const k=Math.sqrt((1+v)/(1-v));
+ c.fillStyle='#fff';rr(1150,120,440,300,20);c.fill();
+ txt('Kilatan diterima Bumi',1370,170,{s:24,w:800,c:B});
+ txt(recv.length?recv.map(x=>f(x,1)).slice(0,6).join('; '):'—',1370,250,{s:24,c:J});
+ txt('selang: '+f(k,2)+' ketukan',1370,330,{s:28,w:800,c:B});
+ side(`<div class="card"><div class="f">pesawat</div><b class="big">${away?'menjauh':'mendekat'} ${f(Math.abs(v),1)} cahaya</b></div>
+ <div class="card o">Dikirim setiap <b>1 ketukan</b> (jam pesawat), diterima setiap <b>${f(k,2)} ketukan</b> (jam Bumi).<br>Frekuensi menjadi <b>${f(1/k,2)} kali</b> frekuensi kiriman.</div>
+ <div class="card">${away?'Menjauh: kilatan makin jarang, cahaya bergeser ke merah.':'Mendekat: kilatan makin rapat, cahaya bergeser ke biru.'}</div>
+ <div class="card f">Untuk cahaya hanya kecepatan relatif yang menentukan; hasilnya sama walaupun kita menganggap Bumi yang bergerak.</div>`);}
+// ================= UI
+function draw(){$('sub').textContent=SUB[tab];stopAnim();
+ if(tab==='peta')drawPeta();else if(tab==='seren')drawSeren();else if(tab==='jam'){jamLoop();}else if(tab==='kembar')drawKembar();else drawDop();}
+function jamLoop(){loop(dt=>{if(JM.on)JM.t+=dt*2.2;drawJam();});}
+$('p-v').onchange=e=>{PT.v=+e.target.value;PT.t=0;drawPeta();};
+$('p-go').onclick=()=>{PT.t=0;loop(dt=>{PT.t+=dt*1.6;if(PT.t>=8){PT.t=8;drawPeta();return false;}drawPeta();});};
+$('p-re').onclick=()=>{stopAnim();PT.t=0;drawPeta();};
+$('s-v').onchange=e=>{SR.v=+e.target.value;SR.t=0;drawSeren();};$('s-f').onchange=e=>{SR.fr=e.target.value;SR.t=0;drawSeren();};
+$('s-go').onclick=()=>{SR.t=0;SR.on=true;const v=SR.v,L=4,g=1/Math.sqrt(1-v*v);const tE=SR.fr==='peron'?L/(1-v):L*g;loop(dt=>{SR.t+=dt*1.5;if(SR.t>=tE+0.3){SR.t=tE+0.3;drawSeren();return false;}drawSeren();});};
+$('j-v').onchange=e=>{JM.v=+e.target.value;JM.t=0;};$('j-go').onclick=()=>{JM.on=!JM.on;$('j-go').textContent=JM.on?'Jeda':'Lanjut';};$('j-re').onclick=()=>{JM.t=0;};
+$('k-v').onchange=e=>{const [a,b]=e.target.value.split(',');KB.v=+a;KB.D=+b;KB.t=0;drawKembar();};
+$('k-go').onclick=()=>{KB.t=0;const T=2*KB.D/KB.v;loop(dt=>{KB.t+=dt*T/7;if(KB.t>=T){KB.t=T;drawKembar();return false;}drawKembar();});};
+$('k-re').onclick=()=>{stopAnim();KB.t=0;drawKembar();};
+$('d-v').onchange=e=>{DC.v=+e.target.value;DC.t=0;drawDop();};
+$('d-go').onclick=()=>{DC.t=0;loop(dt=>{DC.t+=dt*2;if(DC.t>=14){DC.t=14;drawDop();return false;}drawDop();});};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='c-'+tab));draw();});
+document.addEventListener('keydown',e=>e.stopPropagation());
+const fit=()=>{const s=Math.min(innerWidth/1280,innerHeight/720);$('stage').style.transform=`scale(${s})`;};
+addEventListener('resize',fit);fit();draw();
+}
+</script></div></body></html>

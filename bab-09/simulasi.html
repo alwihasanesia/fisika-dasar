@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Laboratorium Rangkaian dan Mekatronika</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:"Segoe UI",Roboto,system-ui,sans-serif;color:#16203a}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+h2{position:absolute;left:30px;top:14px;margin:0;font-size:30px;color:#1552a3;font-weight:800}
+.tabs{position:absolute;right:24px;top:16px;display:flex;gap:8px}
+.tabs button.on{background:#1552a3;border-color:#1552a3;color:#fff}
+.sub{position:absolute;left:32px;top:58px;font-size:18px;color:#3d4a66;width:1220px}
+canvas{position:absolute;left:30px;top:92px;width:820px;height:540px;background:#f4f8ff;border-radius:16px}
+.side{position:absolute;left:870px;top:92px;width:380px;height:540px;display:flex;flex-direction:column;gap:10px}
+.card{background:#eef6ff;border-radius:14px;padding:10px 16px;font-size:18px;line-height:1.4}
+.card.o{background:#fff3e6}.card.g{background:#e8f5e9}
+.card b.big{font-size:28px;color:#1552a3}
+.card .f{font-size:15px;color:#3d4a66}
+.row{display:flex;gap:10px}.row .card{flex:1}
+.ctrl{position:absolute;left:24px;right:24px;top:646px;height:62px;display:flex;align-items:center;gap:14px;background:#f4f7fc;border-radius:16px;padding:0 14px;font-size:17px}
+button{font-weight:700;font-size:17px;font-family:inherit;height:44px;padding:0 14px;border-radius:12px;border:2px solid #c9d6ec;background:#fff;color:#16203a;cursor:pointer}
+button.p{background:#1552a3;border-color:#1552a3;color:#fff}
+button.o{background:#f4812e;border-color:#f4812e;color:#fff}
+.st{display:flex;align-items:center;gap:4px}
+.st button{width:38px;padding:0}
+.st span.v{min-width:46px;text-align:center;font-weight:800;font-size:20px}
+.lb{font-size:15px;color:#3d4a66;line-height:1.1}
+.pane{display:none;gap:12px;align-items:center}.pane.on{display:flex}
+</style></head><body><div id="stage">
+<h2>Laboratorium Rangkaian dan Mekatronika</h2>
+<div class="tabs"><button data-t="rang" class="on">Rangkaian</button><button data-t="kotak">Kotak Hitam</button><button data-t="lc">Osilator LC</button><button data-t="meka">Mekatronika</button></div>
+<div class="sub" id="sub"></div>
+<canvas id="cv" width="1640" height="1080"></canvas>
+<div class="side" id="side"></div>
+<div class="ctrl">
+ <div class="pane on" id="c-rang">
+  <button id="r-mode" class="p">Susunan: SERI</button>
+  <div class="st"><span class="lb">Baterai<br>(V)</span><button id="r-V-">−</button><span class="v" id="r-V">12</span><button id="r-V+">+</button></div>
+  <div class="st"><span class="lb">Lampu 1<br>(Ω)</span><button id="r-a-">−</button><span class="v" id="r-a">2</span><button id="r-a+">+</button></div>
+  <div class="st"><span class="lb">Lampu 2<br>(Ω)</span><button id="r-b-">−</button><span class="v" id="r-b">4</span><button id="r-b+">+</button></div>
+ </div>
+ <div class="pane" id="c-kotak">
+  <div class="st"><span class="lb">Tegangan<br>kotak (V)</span><button id="k-V-">−</button><span class="v" id="k-V">6</span><button id="k-V+">+</button></div>
+  <div class="st"><span class="lb">Hambatan<br>kotak (Ω)</span><button id="k-r-">−</button><span class="v" id="k-r">1</span><button id="k-r+">+</button></div>
+  <div class="st"><span class="lb">Hambatan<br>beban (Ω)</span><button id="k-R-">−</button><span class="v" id="k-R">5</span><button id="k-R+">+</button></div>
+ </div>
+ <div class="pane" id="c-lc">
+  <div class="st"><span class="lb">Kumparan<br>(massa)</span><button id="l-L-">−</button><span class="v" id="l-L">1</span><button id="l-L+">+</button></div>
+  <div class="st"><span class="lb">Kapasitas<br>kapasitor</span><button id="l-C-">−</button><span class="v" id="l-C">1</span><button id="l-C+">+</button></div>
+  <div class="st"><span class="lb">Hambatan</span><button id="l-R-">−</button><span class="v" id="l-R">0</span><button id="l-R+">+</button></div>
+  <button class="p" id="l-step">Langkah</button><button class="o" id="l-run">Jalan</button><button id="l-re">Ulang</button>
+ </div>
+ <div class="pane" id="c-meka">
+  <div class="st"><span class="lb">Tujuan<br>suhu (°C)</span><button id="t-T-">−</button><span class="v" id="t-T">60</span><button id="t-T+">+</button></div>
+  <button id="t-mode" class="p">Pengendali: NYALA-PADAM</button>
+  <button class="p" id="t-step">Langkah</button><button class="o" id="t-run">Jalan</button><button id="t-re">Ulang</button>
+ </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),W=1640,H=1080;
+const B='#1552a3',J='#f4812e',K='#ffdc59',T='#16203a',G='#3d4a66',HJ='#2e8b3e';
+const f=(n,d=2)=>{const p=Math.pow(10,d);const r=Math.round(Math.abs(n)*p)/p;return (n<0&&r>0?'−':'')+r.toString().replace('.',',');};
+let tab='rang',anim=null;
+function txt(s,x,y,o={}){c.font=`${o.w||600} ${o.s||26}px Segoe UI,Roboto,sans-serif`;c.fillStyle=o.c||T;c.textAlign=o.a||'center';c.textBaseline=o.b||'middle';c.fillText(s,x,y);}
+function line(x1,y1,x2,y2,col,w){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();}
+function arrow(x1,y1,x2,y2,col,w){line(x1,y1,x2,y2,col,w);const a=Math.atan2(y2-y1,x2-x1),h=10+w*2;c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));c.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));c.fill();}
+function dot(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill();}
+function side(h){$('side').innerHTML=h;}
+function stopAnim(){if(anim){clearInterval(anim);anim=null;}$('l-run').textContent='Jalan';$('t-run').textContent='Jalan';}
+function clear(){c.clearRect(0,0,W,H);}
+function battery(x,y,label){ // vertical battery centred at x,y
+ line(x,y-70,x,y-14,T,6);line(x,y+14,x,y+70,T,6);
+ line(x-46,y-14,x+46,y-14,T,8);line(x-24,y+14,x+24,y+14,T,12);
+ txt('+',x+64,y-30,{s:30,c:J,w:800});txt(label,x-60,y,{s:28,a:'right',c:B,w:800});}
+function lamp(x,y,br,lbl){
+ if(br>0.01){const g=c.createRadialGradient(x,y,10,x,y,40+110*br);g.addColorStop(0,`rgba(255,220,89,${0.2+0.8*br})`);g.addColorStop(1,'rgba(255,220,89,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,40+110*br,0,7);c.fill();}
+ dot(x,y,40,br>0.01?`rgb(255,${Math.round(250-60*(1-br))},${Math.round(200*(1-br))})`:'#e3e8f0');
+ c.strokeStyle=T;c.lineWidth=5;c.beginPath();c.arc(x,y,40,0,7);c.stroke();
+ line(x-26,y-26,x+26,y+26,T,4);line(x-26,y+26,x+26,y-26,T,4);
+ if(lbl)txt(lbl,x,y+70,{s:24,c:G});}
+function resistor(x1,y,x2,lbl){const m=(x1+x2)/2;line(x1,y,m-70,y,T,6);line(m+70,y,x2,y,T,6);c.fillStyle='#fff';c.fillRect(m-70,y-26,140,52);c.strokeStyle=T;c.lineWidth=5;c.strokeRect(m-70,y-26,140,52);txt(lbl,m,y-52,{s:26,c:B,w:800});}
+// ================= RANGKAIAN
+const RG={seri:true,V:12,a:2,b:4};
+function drawRang(){clear();const {V,a,b}=RG;let Ia,Ib,Va,Vb,I,Rt;
+ if(RG.seri){Rt=a+b;I=V/Rt;Ia=Ib=I;Va=I*a;Vb=I*b;}else{Ia=V/a;Ib=V/b;I=Ia+Ib;Va=Vb=V;Rt=V/I;}
+ const Pa=Va*Ia,Pb=Vb*Ib,br=p=>Math.min(1,p/40);
+ const x0=230,x1=1420,yt=230,yb=850;
+ battery(x0,(yt+yb)/2,V+' V');line(x0,yt,x0,(yt+yb)/2-70,T,6);line(x0,(yt+yb)/2+70,x0,yb,T,6);
+ if(RG.seri){line(x0,yt,620,yt,T,6);line(700,yt,980,yt,T,6);line(1060,yt,x1,yt,T,6);line(x1,yt,x1,yb,T,6);line(x1,yb,x0,yb,T,6);
+  lamp(660,yt,br(Pa),'');lamp(1020,yt,br(Pb),'');
+  txt(`Lampu 1: ${a} Ω`,660,yt+80,{s:24,c:G});txt(`${f(Va)} V • ${f(Ia)} A • ${f(Pa)} W`,660,yt+112,{s:24,c:B,w:700});
+  txt(`Lampu 2: ${b} Ω`,1020,yt+80,{s:24,c:G});txt(`${f(Vb)} V • ${f(Ib)} A • ${f(Pb)} W`,1020,yt+112,{s:24,c:B,w:700});
+  arrow(x1,yt+250,x1,yt+330,J,6);txt(`${f(I)} A`,x1+20,yt+290,{s:26,a:'left',c:J,w:800});
+ }else{const xa=760,xb=1240;line(x0,yt,xb,yt,T,6);line(x0,yb,xb,yb,T,6);
+  [[xa,a,Va,Ia,Pa,1],[xb,b,Vb,Ib,Pb,2]].forEach(([x,R,v,i,p,k])=>{line(x,yt,x,500,T,6);line(x,580,x,yb,T,6);lamp(x,540,br(p),'');
+   txt(`Lampu ${k}: ${R} Ω`,x-60,640,{s:24,c:G,a:'right'});txt(`${f(v)} V • ${f(i)} A`,x-60,672,{s:24,c:B,w:700,a:'right'});txt(`${f(p)} W`,x-60,704,{s:24,c:B,w:700,a:'right'});
+   arrow(x,yt+70,x,yt+150,J,6);txt(`${f(i)} A`,x+16,yt+110,{s:24,a:'left',c:J,w:800});});
+  arrow(x0+150,yt,x0+290,yt,J,6);txt(`${f(I)} A`,x0+220,yt-30,{s:26,c:J,w:800});
+  txt('titik cabang',xa,yt-30,{s:22,c:G});dot(xa,yt,10,T);dot(xa,yb,10,T);}
+ side(`<div class="row"><div class="card"><div class="f">arus baterai</div><b class="big">${f(I)} A</b></div><div class="card"><div class="f">hambatan pengganti</div><b class="big">${f(Rt)} Ω</b></div></div>
+ <div class="card">${RG.seri?`<b>Seri:</b> arusnya sama di kedua lampu. Tegangan terbagi: ${f(Va)} + ${f(Vb)} = <b>${f(Va+Vb)} V</b> (Aturan Keliling).`:`<b>Paralel:</b> tegangan setiap lampu ${f(V)} V. Arus terbagi: ${f(Ia)} + ${f(Ib)} = <b>${f(I)} A</b> (Aturan Cabang).`}</div>
+ <div class="card o">Lampu yang dayanya lebih besar menyala lebih terang. ${RG.seri?'Pada seri, lampu berhambatan <b>besar</b> lebih terang.':'Pada paralel, lampu berhambatan <b>kecil</b> lebih terang.'}</div>
+ <div class="card f">Coba: samakan kedua lampu, lalu bandingkan terangnya pada susunan seri dan paralel.</div>`);}
+// ================= KOTAK HITAM
+const KH={V:6,r:1,R:5};
+function drawKotak(){clear();const {V,r,R}=KH,I=V/(r+R),Vb=I*R,P=Vb*I,eta=R/(r+R),Pmax=V*V/(4*r);
+ c.setLineDash([16,12]);c.strokeStyle=B;c.lineWidth=4;c.beginPath();c.roundRect(80,70,560,420,26);c.stroke();c.setLineDash([]);
+ txt('kotak hitam',360,515,{s:24,c:B,w:700});
+ battery(220,300,V+' V');line(220,160,220,230,T,6);line(220,370,220,440,T,6);
+ resistor(220,160,620,r+' Ω');line(220,440,620,440,T,6);
+ dot(640,160,12,T);dot(640,440,12,T);line(640,160,900,160,T,6);line(640,440,900,440,T,6);
+ line(900,160,900,230,T,6);line(900,370,900,440,T,6);c.fillStyle='#fff';c.fillRect(870,230,60,140);c.strokeStyle=J;c.lineWidth=5;c.strokeRect(870,230,60,140);
+ txt('beban',960,280,{s:24,a:'left',c:G});txt(f(R,1)+' Ω',960,320,{s:30,a:'left',c:J,w:800});
+ arrow(760,160,840,160,J,6);txt(`${f(I)} A`,800,128,{s:26,c:J,w:800});
+ // grafik daya
+ const gx=150,gy=1000,gw=1400,gh=380,Rmax=10,sx=R=>gx+gw*R/Rmax,sy=p=>gy-gh*p/(Pmax*1.15);
+ line(gx,gy,gx+gw,gy,G,3);line(gx,gy,gx,gy-gh-20,G,3);txt('hambatan beban (Ω)',gx+gw-120,gy+36,{s:22,c:G});txt('daya beban (W)',gx+10,gy-gh-30,{s:22,c:G,a:'left'});
+ for(let k=0;k<=10;k+=2)txt(k,sx(k),gy+28,{s:20,c:G});
+ c.strokeStyle=B;c.lineWidth=5;c.beginPath();for(let k=0;k<=400;k++){const x=Rmax*k/400,p=V*V*x/((r+x)*(r+x));k?c.lineTo(sx(x),sy(p)):c.moveTo(sx(x),sy(p));}c.stroke();
+ c.setLineDash([10,8]);line(sx(r),gy,sx(r),sy(Pmax),HJ,3);c.setLineDash([]);txt('beban = hambatan kotak',sx(r)+12,sy(Pmax)-20,{s:20,c:HJ,a:'left'});
+ dot(sx(R),sy(P),14,J);
+ const best=Math.abs(R-r)<1e-9;
+ side(`<div class="row"><div class="card"><div class="f">arus</div><b class="big">${f(I)} A</b></div><div class="card"><div class="f">tegangan beban</div><b class="big">${f(Vb)} V</b></div></div>
+ <div class="row"><div class="card"><div class="f">daya beban</div><b class="big">${f(P)} W</b></div><div class="card"><div class="f">sampai ke beban</div><b class="big">${Math.round(eta*100)}%</b></div></div>
+ <div class="card ${best?'g':'o'}">${best?'<b>Daya terbesar!</b> Beban sama dengan hambatan kotak. Tetapi hanya separuh energi yang sampai ke beban.':'Ubah hambatan beban dan cari titik puncak grafik daya.'}</div>
+ <div class="card f">Arus = tegangan kotak ÷ (hambatan kotak + beban) = ${V} ÷ (${r} + ${f(R,1)}) = ${f(I)} A</div>`);}
+// ================= OSILATOR LC (Resep Hamilton)
+const LC={L:1,C:1,R:0,q:5,i:0,n:0,hist:[],rows:[]};
+function lcReset(){Object.assign(LC,{q:5,i:0,n:0,hist:[[5,0]],rows:[]});}
+function lcStep(){const k=1/LC.C,q=LC.q,El=x=>k*x*x;
+ const dor=(El(q-1)-El(q+1))/4/LC.L-LC.R*LC.i/LC.L;
+ const ip=LC.i+dor,Em=LC.L*LC.i*ip,Ee=El(q);
+ LC.rows.push([LC.n,q,LC.i,dor,ip,Em,Ee]);if(LC.rows.length>7)LC.rows.shift();
+ LC.q=q+ip;LC.i=ip;LC.n++;LC.hist.push([LC.q,LC.i]);if(LC.hist.length>400)LC.hist.shift();}
+function drawLC(){clear();const k=1/LC.C,q=LC.q;
+ // rangkaian
+ const cx=150,cy=300;line(cx,120,cx,250,T,6);line(cx,350,cx,480,T,6);line(cx,120,560,120,T,6);line(cx,480,560,480,T,6);
+ line(cx-70,250,cx+70,250,T,8);line(cx-70,350,cx+70,350,T,8);
+ const nq=Math.min(8,Math.round(Math.abs(q)*1.4));for(let j=0;j<nq;j++){const x=nq>1?cx-60+j*120/(nq-1):cx;txt(q>0?'+':'−',x,232,{s:28,c:q>0?J:B,w:900});txt(q>0?'−':'+',x,372,{s:28,c:q>0?B:J,w:900});}
+ txt('kapasitor',cx+90,300,{s:22,c:G,a:'left'});
+ // kumparan
+ c.strokeStyle=T;c.lineWidth=6;c.beginPath();c.moveTo(560,120);c.lineTo(560,180);for(let j=0;j<5;j++){c.arc(560,200+j*50,25,-Math.PI/2,Math.PI/2,false);}c.lineTo(560,480);c.stroke();
+ txt('kumparan',610,300,{s:22,c:G,a:'left'});
+ if(Math.abs(LC.i)>0.05){const d=LC.i>0?1:-1;arrow(320,120+0,320+d*90,120,J,7);txt('arus',365,88,{s:22,c:J,w:700});}
+ // Peta Gerak
+ const px=1140,py=320,s=34;c.fillStyle='#eef6ff';c.fillRect(px-240,py-240,480,480);c.strokeStyle='#d6e2f5';c.lineWidth=1;for(let g=-7;g<=7;g++){line(px+g*s,py-240,px+g*s,py+240,'#d6e2f5',1);line(px-240,py+g*s,px+240,py+g*s,'#d6e2f5',1);}
+ arrow(px-240,py,px+250,py,B,3);arrow(px,py+240,px,py-250,B,3);txt('muatan',px+230,py+28,{s:20,c:B,a:'right'});txt('arus pergi',px+12,py-226,{s:20,c:B,a:'left'});
+ c.strokeStyle=J;c.lineWidth=4;c.beginPath();LC.hist.forEach(([a,b],j)=>{const X=px+a*s,Y=py-b*s;j?c.lineTo(X,Y):c.moveTo(X,Y);});c.stroke();
+ LC.hist.forEach(([a,b])=>dot(px+a*s,py-b*s,6,J));dot(px+LC.q*s,py-LC.i*s,11,B);
+ // tabel
+ const tx=60,ty=640,cw=[110,140,150,150,150,190,190,170],hd=['Ketukan','Muatan','i datang','Dorongan','i pergi','En. magnet','En. listrik','Total'];
+ let x=tx;hd.forEach((h,j)=>{txt(h,x+cw[j]/2,ty,{s:22,c:'#fff',w:700});x+=cw[j];});c.globalCompositeOperation='destination-over';c.fillStyle=B;c.fillRect(tx,ty-22,cw.reduce((a,b)=>a+b),44);c.globalCompositeOperation='source-over';
+ LC.rows.forEach((r,ri)=>{let x=tx;const tot=r[5]+r[6];[r[0],r[1],r[2],r[3],r[4],r[5],r[6],tot].forEach((v,j)=>{txt(j?f(v):v,x+cw[j]/2,ty+48+ri*48,{s:22,c:j==7?B:T,w:j==7?800:500});x+=cw[j];});});
+ const last=LC.rows[LC.rows.length-1],tot=last?last[5]+last[6]:k*25;
+ side(`<div class="row"><div class="card"><div class="f">ketukan</div><b class="big">${LC.n}</b></div><div class="card"><div class="f">energi total</div><b class="big">${f(tot)} butir</b></div></div>
+ <div class="card"><b>Resep Hamilton</b><br>dorongan arus = (energi di muatan kiri − energi di muatan kanan) ÷ 4${LC.L!=1?' ÷ kumparan':''}${LC.R?' − hambatan × arus':''}<br>energi listrik = ${k==1?'muatan × muatan':f(k)+' × muatan × muatan'}</div>
+ <div class="card o">${LC.R>0?'Ada hambatan: energi berubah menjadi panas, Peta Gerak menjadi <b>pusaran</b>.':(LC.L==1&&LC.C==1?'Kumparan 1, kapasitas 1: sama persis dengan pegas Bab 3. Segi enam menutup setiap <b>6 ketukan</b>.':'Kumparan besar atau kapasitas besar membuat osilasi <b>lebih lambat</b>.')}</div>`);}
+// ================= MEKATRONIKA
+const MK={T0:60,halus:false,t:50,n:0,hist:[[0,50,1]]};
+function mkReset(){Object.assign(MK,{t:50,n:0,hist:[[0,50,1]]});}
+function mkStep(){let p;if(MK.halus){p=Math.max(0,Math.min(6,2+0.5*(MK.T0-MK.t)));}else{p=MK.t<MK.T0?6:0;}
+ MK.hist[MK.hist.length-1][2]=p;MK.t=MK.t+p-2;MK.n++;MK.hist.push([MK.n,MK.t,0]);if(MK.hist.length>41)MK.hist.shift();}
+function drawMeka(){clear();
+ // bagan
+ const bx=[[90,'Sensor','termometer',B],[470,'Pengendali',MK.halus?'halus':'nyala-padam',B],[850,'Aktuator','pemanas',J],[1230,'Air','yang dipanaskan','#c9a227']];
+ bx.forEach(([x,a,b,col])=>{c.fillStyle=col==J?'#fff3e6':(col==B?'#eef6ff':'#fff8cc');c.beginPath();c.roundRect(x,60,300,120,18);c.fill();c.strokeStyle=col;c.lineWidth=4;c.stroke();txt(a,x+150,100,{s:28,w:800,c:col==J?'#c25e12':B});txt(b,x+150,140,{s:22,c:G});});
+ arrow(390,120,466,120,B,4);arrow(770,120,846,120,B,4);arrow(1150,120,1226,120,B,4);
+ c.strokeStyle=J;c.lineWidth=4;c.beginPath();c.moveTo(1380,180);c.lineTo(1380,225);c.lineTo(240,225);c.stroke();arrow(240,225,240,186,J,4);txt('umpan balik',810,250,{s:22,c:J,w:700});
+ // grafik
+ const gx=130,gy=1000,gw=1420,gh=620,tmin=40,tmax=72,sx=n=>gx+gw*(n-MK.hist[0][0])/40,sy=t=>gy-gh*(t-tmin)/(tmax-tmin);
+ line(gx,gy,gx+gw,gy,G,3);line(gx,gy,gx,gy-gh,G,3);for(let t=40;t<=70;t+=10){txt(t,gx-14,sy(t),{s:20,c:G,a:'right'});line(gx,sy(t),gx+gw,sy(t),'#e3eaf6',1);}
+ txt('suhu (°C)',gx+10,gy-gh-20,{s:22,c:G,a:'left'});txt('ketukan',gx+gw-40,gy+34,{s:22,c:G});
+ c.setLineDash([12,10]);line(gx,sy(MK.T0),gx+gw,sy(MK.T0),HJ,3);c.setLineDash([]);txt('tujuan',gx+gw-10,sy(MK.T0)-18,{s:20,c:HJ,a:'right'});
+ MK.hist.forEach(([n,t,p],j)=>{if(j<MK.hist.length-1&&p>0){c.fillStyle=`rgba(244,129,46,${0.12+0.05*p})`;c.fillRect(sx(n),gy-gh,sx(n+1)-sx(n),gh);}});
+ c.strokeStyle=B;c.lineWidth=5;c.beginPath();MK.hist.forEach(([n,t],j)=>{j?c.lineTo(sx(n),sy(t)):c.moveTo(sx(n),sy(t));});c.stroke();MK.hist.forEach(([n,t])=>dot(sx(n),sy(t),7,B));
+ const lastp=MK.hist.length>1?MK.hist[MK.hist.length-2][2]:0;
+ side(`<div class="row"><div class="card"><div class="f">ketukan</div><b class="big">${MK.n}</b></div><div class="card"><div class="f">suhu air</div><b class="big">${f(MK.t,1)} °C</b></div></div>
+ <div class="card"><b>${MK.halus?'Pengendali halus':'Pengendali nyala-padam'}</b><br>${MK.halus?'Daya pemanas makin kecil ketika suhu makin dekat ke tujuan.':`Jika suhu &lt; ${MK.T0} °C: pemanas nyala (+4). Jika tidak: padam. Air selalu mendingin 2 °C setiap ketukan.`}</div>
+ <div class="card o">${MK.halus?'Suhu mendekati tujuan dengan mulus tanpa bergoyang.':'Suhu naik lalu <b>bergoyang</b> di sekitar tujuan. Inilah sifat pengendali nyala-padam.'}</div>
+ <div class="card f">Daerah jingga pada grafik: pemanas menyala. Sensor terus mengukur suhu, lalu pengendali memutuskan lagi. Itulah <b>umpan balik</b>.</div>`);}
+// ================= UI
+const SUB={rang:'Susun dua lampu secara seri atau paralel. Bandingkan arus, tegangan, dan terang setiap lampu.',
+ kotak:'Rangkaian apa pun dilihat dari dua kutubnya sama dengan satu baterai dan satu hambatan. Cari beban yang menerima daya terbesar.',
+ lc:'Kapasitor = pegas listrik, kumparan = massa listrik. Tekan Langkah untuk menjalankan Resep Hamilton.',
+ meka:'Sensor → pengendali → pemanas, lalu suhu diukur lagi. Amati bagaimana umpan balik menjaga suhu.'};
+function vals(){const m={'r-V':RG.V,'r-a':RG.a,'r-b':RG.b,'k-V':KH.V,'k-r':KH.r,'k-R':f(KH.R,1),'l-L':LC.L,'l-C':LC.C,'l-R':f(LC.R,1),'t-T':MK.T0};for(const k in m)$(k).textContent=m[k];}
+function draw(){$('sub').textContent=SUB[tab];vals();({rang:drawRang,kotak:drawKotak,lc:drawLC,meka:drawMeka})[tab]();}
+const SET={'r-V':[RG,'V',1.5,1.5,12],'r-a':[RG,'a',1,1,12],'r-b':[RG,'b',1,1,12],'k-V':[KH,'V',3,3,12],'k-r':[KH,'r',1,1,4],'k-R':[KH,'R',0.5,0.5,10],
+ 'l-L':[LC,'L',1,1,4],'l-C':[LC,'C',1,1,4],'l-R':[LC,'R',0.1,0,0.5],'t-T':[MK,'T0',2,50,66]};
+for(const id in SET){const [o,k,st,lo,hi]=SET[id];[-1,1].forEach(d=>{$(id+(d<0?'-':'+')).onclick=()=>{o[k]=Math.max(lo,Math.min(hi,Math.round((o[k]+d*st)*10)/10));if(o===LC&&k!=='R'){stopAnim();lcReset();}draw();};});}
+$('r-mode').onclick=()=>{RG.seri=!RG.seri;$('r-mode').textContent='Susunan: '+(RG.seri?'SERI':'PARALEL');draw();};
+$('l-step').onclick=()=>{lcStep();draw();};
+$('l-run').onclick=()=>{if(anim){stopAnim();return;}anim=setInterval(()=>{lcStep();draw();},450);$('l-run').textContent='Berhenti';};
+$('l-re').onclick=()=>{stopAnim();lcReset();draw();};
+$('t-mode').onclick=()=>{MK.halus=!MK.halus;$('t-mode').textContent='Pengendali: '+(MK.halus?'HALUS':'NYALA-PADAM');stopAnim();mkReset();draw();};
+$('t-step').onclick=()=>{mkStep();draw();};
+$('t-run').onclick=()=>{if(anim){stopAnim();return;}anim=setInterval(()=>{mkStep();draw();},400);$('t-run').textContent='Berhenti';};
+$('t-re').onclick=()=>{stopAnim();mkReset();draw();};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{stopAnim();tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='c-'+tab));draw();});
+document.addEventListener('keydown',e=>e.stopPropagation());
+const fit=()=>{const s=Math.min(innerWidth/1280,innerHeight/720);$('stage').style.transform=`scale(${s})`;};
+addEventListener('resize',fit);fit();lcReset();draw();
+}
+</script></body></html>
