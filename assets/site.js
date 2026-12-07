@@ -1,4 +1,64 @@
 
+(function(){
+const EP=(window.FD_ENDPOINT||'').trim();
+const root=document.querySelector('script[src$="assets/site.js"]').getAttribute('src').replace('assets/site.js','');
+const pn=location.pathname.replace(/\/index\.html$/,'/');const page=(pn.match(/fisika-dasar(\/.*)$/)||[,pn])[1]||'/';
+function send(o){if(!EP)return Promise.resolve();return fetch(EP,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).catch(()=>{});}
+const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// tab dan bingkai
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));});
 document.querySelectorAll('[data-load]').forEach(btn=>btn.onclick=()=>{const f=btn.closest('.frame');f.innerHTML='<iframe src="'+btn.dataset.load+'" allow="fullscreen" allowfullscreen title="'+btn.dataset.t+'"></iframe>';});
-document.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{const f=document.getElementById(b.dataset.fs);const i=f.querySelector('iframe');if(!i){f.querySelector('[data-load]')?.click();}const el=f.querySelector('iframe')||f;(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el);});
+document.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{const f=document.getElementById(b.dataset.fs);if(!f.querySelector('iframe')){const l=f.querySelector('[data-load]');if(l)l.click();}const el=f.querySelector('iframe')||f;(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el);});
+// catat kunjungan (satu kali per halaman per sesi)
+if(EP){try{const k='fdv'+page;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');send({jenis:'kunjungan',halaman:page,perangkat:matchMedia('(max-width:820px)').matches?'HP':'Komputer'});}}catch(e){}}
+// gerbang unduhan
+const M=document.getElementById('dlm');
+function lanjut(a){const t=document.createElement('a');t.href=a.href;if(a.hasAttribute('download'))t.download=a.getAttribute('download');else t.target='_blank';document.body.appendChild(t);t.click();t.remove();}
+function gerbang(a){
+ M.innerHTML='<div class="mbox" role="dialog" aria-modal="true"><h3>Sebelum mengunduh</h3><p>Isi buku tamu singkat ini satu kali saja. Data hanya dipakai penulis untuk mengetahui siapa yang memakai buku ini dan tidak dibagikan kepada pihak lain.</p>'+
+ '<div class="fld">Nama<input id="g-n" autocomplete="name" maxlength="100"></div><div class="fld">Instansi atau sekolah<input id="g-i" autocomplete="organization" maxlength="150"></div><div class="fld">E-mail<input id="g-e" type="email" autocomplete="email" maxlength="120"></div>'+
+ '<label class="chk"><input type="checkbox" id="g-c"> Saya setuju data ini disimpan oleh penulis untuk keperluan di atas.</label><div class="err" id="g-x"></div>'+
+ '<div class="mact"><button class="btn o" id="g-b">Batal</button><button class="btn" id="g-s">Simpan dan unduh</button></div></div>';
+ M.hidden=false;document.getElementById('g-n').focus();
+ document.getElementById('g-b').onclick=()=>{M.hidden=true;};
+ M.onclick=e=>{if(e.target===M)M.hidden=true;};
+ document.getElementById('g-s').onclick=()=>{
+  const n=document.getElementById('g-n').value.trim(),i=document.getElementById('g-i').value.trim(),em=document.getElementById('g-e').value.trim(),x=document.getElementById('g-x');
+  if(n.length<2){x.textContent='Nama belum diisi.';return;}if(i.length<2){x.textContent='Instansi belum diisi.';return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){x.textContent='Alamat e-mail belum benar.';return;}
+  if(!document.getElementById('g-c').checked){x.textContent='Centang persetujuan terlebih dahulu.';return;}
+  const reg={nama:n,instansi:i,email:em};store.set('fd_tamu',reg);send(Object.assign({jenis:'unduhan',berkas:a.dataset.dl},reg));M.hidden=true;lanjut(a);};
+}
+document.querySelectorAll('a[data-dl]').forEach(a=>a.addEventListener('click',e=>{
+ if(!EP)return;e.preventDefault();const reg=store.get('fd_tamu');
+ if(reg){send(Object.assign({jenis:'unduhan',berkas:a.dataset.dl},reg));lanjut(a);}else gerbang(a);}));
+// formulir masukan
+const F=document.getElementById('fmasukan');
+if(F){
+ if(!EP){F.innerHTML='<p class="note">Formulir masukan sedang disiapkan.</p>';}
+ const st=F.querySelectorAll('.rate label');st.forEach((l,k)=>l.onclick=()=>{st.forEach((m,j)=>m.classList.toggle('on',j<=k));F.dataset.nilai=k+1;});
+ const reg=store.get('fd_tamu');if(reg&&F.nama)F.nama.value=reg.nama;
+ F.onsubmit=e=>{e.preventDefault();const x=document.getElementById('m-x');
+  if(F.pesan.value.trim().length<5){x.textContent='Tuliskan masukan Anda terlebih dahulu.';return;}
+  send({jenis:'masukan',nama:F.nama.value,peran:F.peran.value,bab:F.bab.value,nilai:F.dataset.nilai||'',pesan:F.pesan.value}).then(()=>{F.outerHTML='<div class="ok">Terima kasih! Masukan Anda sudah terkirim kepada penulis.</div>';});};
+}
+// statistik
+const S=document.getElementById('stat');
+if(S){
+ if(!EP){S.innerHTML='<p class="note">Statistik akan tampil setelah pencatatan diaktifkan.</p>';return;}
+ fetch(EP+'?statistik=1').then(r=>r.json()).then(d=>{
+  const nama={'/':'Beranda','/masukan.html':'Masukan','/statistik.html':'Statistik'};for(let i=1;i<=12;i++)nama['/bab-'+String(i).padStart(2,'0')+'/']='Bab '+i;
+  const f=n=>Number(n).toLocaleString('id-ID');
+  let h='<div class="kpi"><div><b>'+f(d.total)+'</b><span>kunjungan halaman</span></div><div><b>'+f(d.hariIni)+'</b><span>kunjungan hari ini</span></div><div><b>'+f(d.unduhan)+'</b><span>unduhan materi</span></div><div><b>'+f(d.instansi)+'</b><span>instansi pengunduh</span></div></div>';
+  const hp=Object.entries(d.perHalaman).filter(([k])=>nama[k]).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...hp.map(x=>x[1]));
+  h+='<div class="chart"><h3>Kunjungan per halaman</h3><div class="bars">'+hp.map(([k,v])=>'<div class="row"><span>'+nama[k]+'</span><div class="tr"><div class="fl" style="width:'+(v/mx*100)+'%"></div></div><b>'+f(v)+'</b></div>').join('')+'</div></div>';
+  const pad=x=>String(x).padStart(2,'0');const days=[];for(let i=29;i>=0;i--){const t=new Date(Date.now()-i*864e5);days.push(t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate()));}
+  const vals=days.map(x=>d.perHari[x]||0),m2=Math.max(1,...vals),W=700,H=150,bw=W/30;
+  let svg='<svg viewBox="0 0 '+W+' '+(H+24)+'" width="100%" role="img" aria-label="Kunjungan 30 hari terakhir">';
+  vals.forEach((v,i)=>{const bh=v/m2*H;svg+='<rect x="'+(i*bw+2)+'" y="'+(H-bh)+'" width="'+(bw-4)+'" height="'+bh+'" rx="3" fill="#1552a3"><title>'+days[i]+': '+v+'</title></rect>';});
+  [0,10,20,29].forEach(i=>{svg+='<text x="'+(i===0?2:i===29?W-2:i*bw+bw/2)+'" y="'+(H+18)+'" font-size="12" text-anchor="'+(i===0?'start':i===29?'end':'middle')+'" fill="#5a6a86">'+days[i].slice(5).split('-').reverse().join('/')+'</text>';});
+  svg+='</svg>';
+  h+='<div class="chart"><h3>Kunjungan 30 hari terakhir</h3>'+svg+'</div><p class="note">'+f(d.masukan)+' masukan diterima. Data diperbarui '+new Date(d.diperbarui).toLocaleString('id-ID')+'. Statistik hanya menampilkan jumlah; nama dan e-mail pengunjung tidak ditampilkan.</p>';
+  S.innerHTML=h;}).catch(()=>{S.innerHTML='<p class="note">Statistik belum dapat dimuat. Coba lagi nanti.</p>';});
+}
+})();
