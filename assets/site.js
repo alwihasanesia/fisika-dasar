@@ -44,6 +44,42 @@ if(F){
   if(F.pesan.value.trim().length<5){x.textContent='Tuliskan masukan Anda terlebih dahulu.';return;}
   send({jenis:'masukan',nama:F.nama.value,peran:F.peran.value,bab:F.bab.value,nilai:F.dataset.nilai||'',pesan:F.pesan.value}).then(()=>{F.outerHTML='<div class="ok">Terima kasih! Masukan Anda sudah terkirim kepada penulis.</div>';});};
 }
+
+// pesanan buku guru (DANA Rp25.000)
+const HARGA=25000,DANA='085862814767',WA='6285862814767';
+function rp(n){return 'Rp'+n.toLocaleString('id-ID');}
+function salin(btn,t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{const o=btn.textContent;btn.textContent='Tersalin ✓';setTimeout(()=>btn.textContent=o,1800);}).catch(()=>prompt('Salin:',t));}
+function pesan(){
+ const old=store.get('fd_pesanan');if(old&&old.kode)return bayar(old);
+ const reg=store.get('fd_tamu')||{};
+ M.innerHTML='<div class="mbox" role="dialog" aria-modal="true"><div class="step"><span class="on">1. Data pemesan</span><span>2. Pembayaran</span><span>3. Konfirmasi</span></div><h3>Pesan Buku Guru Daring</h3><p>Buku guru (PDF) dikirim ke WhatsApp atau e-mail Anda setelah pembayaran '+rp(HARGA)+' diperiksa penulis.</p>'+
+ '<div class="fld">Nama lengkap<input id="o-n" autocomplete="name" maxlength="100"></div><div class="fld">Asal sekolah<input id="o-s" autocomplete="organization" maxlength="150" placeholder="Contoh: SMP Negeri 1 Kebonpedes"></div>'+
+ '<div class="fld">E-mail<input id="o-e" type="email" autocomplete="email" maxlength="120"></div><div class="fld">Nomor WhatsApp<input id="o-w" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="08…"></div>'+
+ '<label class="chk"><input type="checkbox" id="o-c"> Saya memesan untuk keperluan mengajar dan tidak akan menggandakan, membagikan, atau menjual berkas buku guru ini tanpa izin penulis.</label><div class="err" id="o-x"></div>'+
+ '<div class="mact"><button class="btn o" id="o-b">Batal</button><button class="btn" id="o-ok">Lanjut ke pembayaran</button></div></div>';
+ M.hidden=false;const g=id=>document.getElementById(id);if(reg.nama)g('o-n').value=reg.nama;if(reg.sekolah)g('o-s').value=reg.sekolah;if(reg.email)g('o-e').value=reg.email;g('o-n').focus();
+ g('o-b').onclick=()=>{M.hidden=true;};M.onclick=e=>{if(e.target===M)M.hidden=true;};
+ g('o-ok').onclick=()=>{const n=g('o-n').value.trim(),s=g('o-s').value.trim(),em=g('o-e').value.trim(),w=g('o-w').value.replace(/[^0-9+]/g,''),x=g('o-x');
+  if(n.length<2){x.textContent='Nama belum diisi.';return;}if(s.length<2){x.textContent='Asal sekolah belum diisi.';return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){x.textContent='Alamat e-mail belum benar.';return;}
+  if(!/^(\+?62|0)8[0-9]{7,12}$/.test(w)){x.textContent='Nomor WhatsApp belum benar (contoh: 081234567890).';return;}
+  if(!g('o-c').checked){x.textContent='Centang pernyataan terlebih dahulu.';return;}
+  const d=new Date(),p=v=>String(v).padStart(2,'0'),kode='BG-'+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+  const o={kode,nama:n,sekolah:s,email:em,wa:w,harga:HARGA};store.set('fd_pesanan',o);send(Object.assign({jenis:'pesanan'},o));bayar(o);};
+}
+function bayar(o){
+ const pesanWA='Assalamu\'alaikum. Saya sudah mentransfer '+rp(HARGA)+' via DANA untuk Buku Guru Fisika Dasar.\nKode pesanan: '+o.kode+'\nNama: '+o.nama+'\nAsal sekolah: '+o.sekolah+'\nE-mail: '+o.email+'\nBukti transfer saya lampirkan.';
+ M.innerHTML='<div class="mbox" role="dialog" aria-modal="true"><div class="step"><span>1. Data pemesan</span><span class="on">2. Pembayaran</span><span class="on">3. Konfirmasi</span></div><h3>Pembayaran via DANA</h3><p>Kode pesanan Anda: <span class="kode">'+o.kode+'</span></p>'+
+ '<div class="pay"><div class="r"><span>Nomor DANA</span><b>0858 6281 4767</b><button class="btn o sm" id="p-n">Salin</button></div><div class="r"><span>Jumlah</span><b>'+rp(HARGA)+'</b><button class="btn o sm" id="p-j">Salin</button></div></div>'+
+ '<ol style="margin:0 0 12px;padding-left:20px;font-size:14.5px"><li>Buka aplikasi DANA, pilih <b>Kirim</b>, lalu masukkan nomor di atas.</li><li>Transfer tepat <b>'+rp(HARGA)+'</b>. Tulis kode pesanan di catatan bila ada kolomnya.</li><li>Simpan tangkapan layar bukti transfer.</li><li>Tekan tombol hijau di bawah untuk mengirim bukti melalui WhatsApp.</li></ol>'+
+ '<p>Buku guru dikirim dalam bentuk PDF ke WhatsApp atau e-mail <b>'+o.email+'</b> setelah pembayaran diperiksa penulis.</p>'+
+ '<div class="mact"><button class="btn o" id="p-x">Pesanan baru</button><button class="btn o" id="p-t">Tutup</button><a class="btn wa" id="p-wa" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent(pesanWA)+'">Kirim bukti via WhatsApp</a></div></div>';
+ M.hidden=false;const g=id=>document.getElementById(id);
+ g('p-n').onclick=()=>salin(g('p-n'),DANA);g('p-j').onclick=()=>salin(g('p-j'),String(HARGA));
+ g('p-t').onclick=()=>{M.hidden=true;};M.onclick=e=>{if(e.target===M)M.hidden=true;};
+ g('p-x').onclick=()=>{try{localStorage.removeItem('fd_pesanan');}catch(e){}pesan();};
+}
+document.querySelectorAll('[data-order]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();pesan();}));
 // statistik
 const S=document.getElementById('stat');
 if(S){
