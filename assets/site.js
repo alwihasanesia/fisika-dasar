@@ -13,6 +13,7 @@ document.querySelectorAll('[data-load]').forEach(btn=>btn.onclick=()=>{const f=b
 document.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{const f=document.getElementById(b.dataset.fs);if(!f.querySelector('iframe')){const l=f.querySelector('[data-load]');if(l)l.click();}const el=f.querySelector('iframe')||f;(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el);});
 // catat kunjungan (satu kali per halaman per sesi)
 if(EP){try{const k='fdv'+page;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');send({jenis:'kunjungan',halaman:page,perangkat:matchMedia('(max-width:820px)').matches?'HP':'Komputer'});}}catch(e){}}
+if(EP&&document.getElementById('rd')){try{const k='fdb'+page;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');send({jenis:'kunjungan',halaman:page+'baca',perangkat:matchMedia('(max-width:820px)').matches?'HP':'Komputer'});}}catch(e){}}
 // gerbang unduhan
 const M=document.getElementById('dlm');
 function lanjut(a){const t=document.createElement('a');t.href=a.href;if(a.hasAttribute('download'))t.download=a.getAttribute('download');else t.target='_blank';document.body.appendChild(t);t.click();t.remove();}
@@ -85,7 +86,7 @@ const S=document.getElementById('stat');
 if(S){
  if(!EP){S.innerHTML='<p class="note">Statistik akan tampil setelah pencatatan diaktifkan.</p>';return;}
  fetch(EP+'?statistik=1').then(r=>r.json()).then(d=>{
-  const nama={'/':'Beranda','/masukan.html':'Masukan','/statistik.html':'Statistik'};for(let i=1;i<=12;i++)nama['/bab-'+String(i).padStart(2,'0')+'/']='Bab '+i;
+  const nama={'/':'Beranda','/masukan.html':'Masukan','/statistik.html':'Statistik'};for(let i=1;i<=12;i++){const k='/bab-'+String(i).padStart(2,'0')+'/';nama[k]='Bab '+i;nama[k+'baca']='Baca Bab '+i;}
   const f=n=>Number(n).toLocaleString('id-ID');
   let h='<div class="kpi"><div><b>'+f(d.total)+'</b><span>kunjungan halaman</span></div><div><b>'+f(d.hariIni)+'</b><span>kunjungan hari ini</span></div><div><b>'+f(d.unduhan)+'</b><span>unduhan materi</span></div><div><b>'+f(d.sekolah)+'</b><span>sekolah pengunduh</span></div></div>';
   const hp=Object.entries(d.perHalaman).filter(([k])=>nama[k]).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...hp.map(x=>x[1]));
