@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Laboratorium Pengukuran</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:"Segoe UI",Roboto,system-ui,sans-serif;color:#16203a}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+h2{position:absolute;left:30px;top:16px;margin:0;font-size:26px;color:#1552a3;font-weight:800}
+.tabs{position:absolute;right:24px;top:14px;display:flex;gap:5px}
+.tabs button{font-size:15px;padding:0 12px;height:40px}
+.tabs button.on{background:#1552a3;border-color:#1552a3;color:#fff}
+.sub{position:absolute;left:32px;top:60px;font-size:17px;color:#3d4a66;width:1220px}
+canvas,.area{position:absolute;left:30px;top:92px;width:820px;height:540px;background:#f4f8ff;border-radius:16px}
+.area{display:none;padding:22px}
+.side{position:absolute;left:870px;top:92px;width:380px;height:540px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.card{background:#eef6ff;border-radius:14px;padding:12px 16px;font-size:18px;line-height:1.45}
+.card.o{background:#fff3e6}.card.y{background:#fff8d6}.card.g{background:#e6f6ea}.card.r{background:#fde8e8}
+.card b.big{font-size:30px;color:#1552a3}
+.f{font-size:16px;color:#3d4a66}
+.ctrl{position:absolute;left:24px;right:24px;top:646px;height:62px;display:flex;align-items:center;gap:14px;background:#f4f7fc;border-radius:16px;padding:0 14px;font-size:17px}
+button,select{font-weight:700;font-size:17px;font-family:inherit;height:44px;padding:0 14px;border-radius:12px;border:2px solid #c9d6ec;background:#fff;color:#16203a;cursor:pointer}
+button.p{background:#1552a3;border-color:#1552a3;color:#fff}
+button.o{background:#f4812e;border-color:#f4812e;color:#fff}
+input[type=range]{width:240px;accent-color:#f4812e}
+.lb{font-size:15px;color:#3d4a66;line-height:1.1}
+.val{font-weight:800;color:#1552a3;min-width:80px}
+.pane{display:none;gap:14px;align-items:center}.pane.on{display:flex}
+.ev{background:#fff;border:3px solid #1552a3;border-radius:20px;padding:22px;text-align:center;font-size:30px;font-weight:800;color:#1552a3;margin:10px 40px 24px}
+.ev small{display:block;font-size:17px;font-weight:600;color:#3d4a66;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:0 10px}
+.grid button{height:120px;font-size:22px;border-width:3px;border-radius:18px;line-height:1.2;white-space:normal}
+.grid button.ok{background:#2e9e4f;border-color:#2e9e4f;color:#fff}
+.grid button.no{background:#fde8e8;border-color:#d64545;color:#a02020}
+table{border-collapse:collapse;width:100%;font-size:16px;background:#fff;border-radius:10px;overflow:hidden}
+th{background:#1552a3;color:#fff;padding:6px 4px;font-weight:700}td{padding:5px 4px;text-align:center;border-bottom:1px solid #e3eaf6}
+tr.hl td{background:#fff3e6}
+.chain{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:16px 0 26px}
+.chain .e{padding:14px 18px;border-radius:16px;font-weight:800;font-size:20px;color:#fff;opacity:0;transform:scale(.8);transition:all .45s}
+.chain .e.on{opacity:1;transform:scale(1)}
+.chain .ar{font-size:30px;color:#1552a3;opacity:0;transition:opacity .45s}.chain .ar.on{opacity:1}
+.bar{display:flex;height:64px;border-radius:14px;overflow:hidden;margin:6px 30px;border:2px solid #c9d6ec}
+.bar div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px;transition:width .8s;white-space:nowrap;overflow:hidden}
+</style></head><body><div id="stage">
+<h2>Laboratorium Pengukuran</h2>
+<div class="tabs"><button data-t="mistar" class="on">Mistar</button><button data-t="sorong">Jangka Sorong</button><button data-t="tangga">Tangga Satuan</button><button data-t="stop">Stopwatch Ayunan</button><button data-t="suhu">Termometer</button></div>
+<div class="sub" id="sub"></div>
+<canvas id="cv" width="1640" height="1080"></canvas>
+<div class="side" id="side"></div>
+<div class="ctrl">
+ <div class="pane on" id="c-mistar"><span class="lb">Posisi<br>mata</span><input type="range" id="m-e" min="-3" max="3" step="1" value="0" style="width:180px"><span class="val" id="m-ev" style="min-width:120px">tegak lurus</span>
+  <span class="lb">Panjang<br>(cm)</span><input id="m-in" type="text" inputmode="decimal" placeholder="mis. 6,3" style="width:110px;height:44px;font-size:18px;border-radius:12px;border:2px solid #c9d6ec;padding:0 10px">
+  <button class="o" id="m-ck">Periksa</button><button id="m-new">Benda baru</button></div>
+ <div class="pane" id="c-sorong"><span class="lb">Hasil<br>(mm)</span><input id="s-in" type="text" inputmode="decimal" placeholder="mis. 23,4" style="width:120px;height:44px;font-size:18px;border-radius:12px;border:2px solid #c9d6ec;padding:0 10px">
+  <button class="o" id="s-ck">Periksa</button><button id="s-hint">Petunjuk</button><button id="s-new">Kelereng baru</button></div>
+ <div class="pane" id="c-tangga"><select id="t-q"><option value="p">panjang</option><option value="m">massa</option></select>
+  <input id="t-v" type="text" inputmode="decimal" value="2,5" style="width:100px;height:44px;font-size:18px;border-radius:12px;border:2px solid #c9d6ec;padding:0 10px">
+  <select id="t-a"></select><span>→</span><select id="t-b"></select><button class="o" id="t-go">▶ Ubah</button><button id="t-ch">Tantangan</button></div>
+ <div class="pane" id="c-stop"><span class="lb">Panjang<br>tali</span><select id="w-l"><option value="25">25 cm</option><option value="50" selected>50 cm</option><option value="100">100 cm</option></select>
+  <button class="o" id="w-ss" style="min-width:170px">▶ Mulai</button><button id="w-rec">Catat</button><button id="w-re">Hapus data</button><span class="f">Mulai saat beban di ujung, berhenti setelah 10 kali bolak-balik.</span></div>
+ <div class="pane" id="c-suhu"><span class="lb">Suhu</span><input type="range" id="h-c" min="-273" max="150" step="1" value="27" style="width:360px"><span class="val" id="h-cv">27 °C</span>
+  <button data-c="-273">nol mutlak</button><button data-c="0">es mencair</button><button data-c="37">tubuh</button><button data-c="100">air mendidih</button></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),W=1640,H=1080;
+const B='#1552a3',J='#f4812e',K='#e0a800',T='#16203a',G='#3d4a66';
+const f=(n,d=1)=>{const p=Math.pow(10,d);let s=(Math.round(Math.abs(n)*p)/p).toFixed(d);return (n<0?'−':'')+s.replace('.',',');};
+const num=s=>parseFloat(String(s).replace(/\s/g,'').replace(',','.').replace('−','-'));
+let tab='mistar',raf=null;
+function txt(s,x,y,o={}){c.font=`${o.w||600} ${o.s||26}px Segoe UI,Roboto,sans-serif`;c.fillStyle=o.c||T;c.textAlign=o.a||'center';c.textBaseline=o.b||'middle';c.fillText(s,x,y);}
+function line(x1,y1,x2,y2,col,w,d){c.strokeStyle=col;c.lineWidth=w;c.setLineDash(d||[]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([]);}
+function dot(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill();}
+function side(h){$('side').innerHTML=h;}
+function stop(){if(raf)cancelAnimationFrame(raf);raf=null;}
+function loop(fn){stop();let last=performance.now();const step=now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;if(fn(dt)===false){raf=null;return;}raf=requestAnimationFrame(step);};raf=requestAnimationFrame(step);}
+const SUB={mistar:'Baca panjang pensil. Ujung kiri pensil tidak selalu di angka nol! Geser posisi mata untuk melihat kesalahan paralaks.',
+ sorong:'Baca diameter kelereng pada jangka sorong (diperbesar). Skala nonius membuat bacaan teliti sampai 0,1 mm.',
+ tangga:'Turun satu anak tangga: dikali 10. Naik satu anak tangga: dibagi 10. Pilih satuan asal dan tujuan.',
+ stop:'Ukur waktu 10 ayunan dengan stopwatch sungguhan (tanganmu sendiri!). Ulangi sampai 5 kali, lalu lihat rata-rata dan ketidakpastiannya.',
+ suhu:'Geser suhu dan bandingkan skala Celsius dengan kelvin. Satu kenaikan kelvin sama dengan satu kenaikan derajat Celsius.'};
+/* ---------- Mistar ---------- */
+const MS={a:1.0,L:6.3,eye:0,res:null};
+function mNew(){MS.a=Math.round(Math.random()*20)/10;MS.L=Math.round((3+Math.random()*4.5)*10)/10;MS.res=null;$('m-in').value='';drawMistar();mSide();}
+function drawMistar(){c.clearRect(0,0,W,H);const u=145,x0=90,ry=640,X=v=>x0+v*u;
+ c.fillStyle='#fff8cc';c.fillRect(x0-30,ry,10*u+60,150);c.strokeStyle=T;c.lineWidth=3;c.strokeRect(x0-30,ry,10*u+60,150);
+ for(let i=0;i<=100;i++){const L=i%10===0?60:(i%5===0?44:26);line(X(i/10),ry,X(i/10),ry+L,T,i%10===0?4:2);}
+ for(let i=0;i<=10;i++)txt(String(i),X(i),ry+100,{s:38,w:700});txt('cm',X(10)-10,ry+135,{s:26,c:G});
+ const py=520,a=X(MS.a),b=X(MS.a+MS.L);
+ c.fillStyle='#999';c.fillRect(a,py-30,26,60);c.fillStyle=J;c.fillRect(a+26,py-30,b-a-26-70,60);c.fillStyle='#f3d19c';c.beginPath();c.moveTo(b-70,py-30);c.lineTo(b,py);c.lineTo(b-70,py+30);c.fill();
+ dot(b,py,7,T);
+ const ex=b+MS.eye*110,ey=150;
+ c.fillStyle='#fff';c.beginPath();c.ellipse(ex,ey,52,28,0,0,7);c.fill();c.strokeStyle=T;c.lineWidth=4;c.stroke();dot(ex,ey,14,B);
+ const ty=ry,rx=b+(b-ex)*((ty-py)/(py-ey)); // garis pandang diteruskan ke skala
+ line(ex,ey+28,rx,ty,MS.eye===0?B:'#d64545',4,[14,10]);
+ line(a,py+30,a,ry,B,3,[6,6]);
+ dot(rx,ty,10,MS.eye===0?B:'#d64545');
+ txt(MS.eye===0?'mata tegak lurus di atas ujung':'mata melihat dari samping',Math.min(Math.max(ex,260),W-260),ey-60,{s:30,w:700,c:MS.eye===0?B:'#d64545'});
+ txt('kiri: '+f(MS.a,1)+' cm',a,py-70,{s:28,c:B,w:700});
+ if(MS.eye!==0)txt('ujung kanan tampak di '+f((rx-x0)/u,1)+' cm',Math.min(rx,W-240),ty+200,{s:30,w:800,c:'#d64545'});}
+function mSide(){let h=`<div class="card"><div class="f">Langkah</div>1. Baca angka di ujung kiri.<br>2. Baca angka di ujung kanan.<br>3. Kurangkan: kanan − kiri.</div>`;
+ if(MS.res==='ok')h+=`<div class="card g"><b>Tepat!</b> Panjang pensil = ${f(MS.a+MS.L,1)} − ${f(MS.a,1)} = <b>${f(MS.L,1)} cm</b></div><div class="card y"><div class="f">Ditulis dengan ketidakpastian</div><b style="font-size:24px;color:${B}">(${f(MS.L,2)} ± 0,05) cm</b><br><span class="f">½ × skala terkecil 1 mm = 0,05 cm</span></div>`;
+ else if(MS.res==='par')h+=`<div class="card r"><b>Hampir!</b> Jawabanmu cocok dengan bacaan dari samping. Itu <b>kesalahan paralaks</b>. Geser mata ke tengah (tegak lurus), lalu baca lagi.</div>`;
+ else if(MS.res==='nol')h+=`<div class="card r"><b>Belum tepat.</b> Kamu membaca ujung kanan saja. Ujung kiri pensil tidak di angka 0, jadi kurangkan dulu.</div>`;
+ else if(MS.res)h+=`<div class="card r"><b>Belum tepat.</b> Coba baca lagi kedua ujungnya dengan mata tegak lurus.</div>`;
+ h+=`<div class="card o"><div class="f">Skala terkecil mistar</div><b class="big" style="color:${J}">1 mm = 0,1 cm</b></div>`;side(h);}
+$('m-e').oninput=e=>{MS.eye=+e.target.value;$('m-ev').textContent=MS.eye===0?'tegak lurus':(MS.eye<0?'dari kiri':'dari kanan');drawMistar();};
+$('m-ck').onclick=()=>{const v=num($('m-in').value);if(isNaN(v)){MS.res='bad';mSide();return;}
+ const u=145,x0=90,b=x0+(MS.a+MS.L)*u,ex=b+MS.eye*110,rx=b+(b-ex)*((640-520)/(520-150)),rd=(rx-x0)/u;
+ if(Math.abs(v-MS.L)<0.051)MS.res='ok';else if(MS.eye!==0&&Math.abs(v-(rd-MS.a))<0.06)MS.res='par';else if(Math.abs(v-(MS.a+MS.L))<0.051&&MS.a>0)MS.res='nol';else MS.res='bad';mSide();};
+$('m-new').onclick=mNew;
+/* ---------- Jangka sorong ---------- */
+const SR={v:23.4,res:null,hint:false};
+function sNew(){SR.v=Math.round((10+Math.random()*39.9)*10)/10;SR.res=null;SR.hint=false;$('s-in').value='';drawSorong();sSide();}
+function drawSorong(){c.clearRect(0,0,W,H);const u=56,base=Math.floor(SR.v)-9,X=mm=>60+(mm-base)*u,y=420;
+ txt('diperbesar',W-80,60,{s:24,c:G,a:'right'});
+ c.fillStyle='#eef6ff';c.fillRect(30,y-150,W-60,150);c.strokeStyle=T;c.lineWidth=3;c.strokeRect(30,y-150,W-60,150);
+ for(let mm=base;mm<=base+28;mm++){const x=X(mm);if(x<40||x>W-40)continue;const L=mm%10===0?80:(mm%5===0?58:38);line(x,y,x,y-L,T,mm%10===0?4:2.5);if(mm%10===0)txt(String(mm/10),x,y-110,{s:44,w:800});}
+ txt('cm',W-70,y-110,{s:28,c:G});txt('skala utama (mm)',50,y-180,{s:26,c:G,a:'left'});
+ const x0=X(SR.v);c.fillStyle='#fff3e6';c.fillRect(x0-40,y,10*0.9*u+80,130);c.strokeRect(x0-40,y,10*0.9*u+80,130);
+ const k0=Math.round((SR.v-Math.floor(SR.v))*10);
+ for(let k=0;k<=10;k++){const x=x0+k*0.9*u,L=(k%5===0)?62:40,hl=SR.hint&&k===k0;line(x,y,x,y+L,hl?J:T,hl?6:2.5);if(k%5===0)txt(String(k),x,y+95,{s:34,w:700});}
+ txt('skala nonius',x0+10*0.9*u+60,y+60,{s:26,c:G,a:'left'});
+ // rahang dan kelereng
+ const jy=y+220;c.fillStyle='#8a97ad';c.fillRect(x0-40,y+130,40,170);
+ const r=Math.min(140,SR.v*3.2);dot(x0-40-r,jy+r*0.2,r,'#f4c430');c.strokeStyle='#c99a10';c.lineWidth=4;c.beginPath();c.arc(x0-40-r,jy+r*0.2,r,0,7);c.stroke();
+ txt('kelereng',x0-40-r,jy+r*0.2,{s:28,w:700,c:'#7a5b00'});
+ if(SR.hint){line(x0,y-160,x0,y+10,B,4,[10,8]);txt('nol nonius',x0,y-200,{s:28,w:800,c:B});const xk=x0+k0*0.9*u;txt('berimpit',xk,y+170,{s:28,w:800,c:J});}}
+function sSide(){const i=Math.floor(SR.v),k=Math.round((SR.v-i)*10);let h=`<div class="card"><div class="f">Cara membaca</div>1. Nol nonius lewat berapa mm?<br>2. Garis nonius ke berapa yang berimpit?<br>3. Jumlahkan: mm + ke-n × 0,1 mm</div>`;
+ if(SR.hint)h+=`<div class="card y">Nol nonius sedikit lewat <b>${i} mm</b>. Garis nonius ke-<b>${k}</b> berimpit → ${k} × 0,1 = ${f(k/10,1)} mm.</div>`;
+ if(SR.res==='ok')h+=`<div class="card g"><b>Tepat!</b> ${i} + ${f(k/10,1)} = <b>${f(SR.v,1)} mm</b> = ${f(SR.v/10,2)} cm</div>`;
+ else if(SR.res==='cm')h+=`<div class="card r"><b>Hampir!</b> Sepertinya kamu menulis dalam cm. Tulis jawaban dalam <b>mm</b>.</div>`;
+ else if(SR.res)h+=`<div class="card r"><b>Belum tepat.</b> Coba tekan <b>Petunjuk</b>.</div>`;
+ h+=`<div class="card o"><div class="f">Ketelitian jangka sorong</div><b class="big" style="color:${J}">0,1 mm</b></div>`;side(h);}
+$('s-ck').onclick=()=>{const v=num($('s-in').value);SR.res=isNaN(v)?'bad':Math.abs(v-SR.v)<0.051?'ok':Math.abs(v*10-SR.v)<0.051?'cm':'bad';sSide();};
+$('s-hint').onclick=()=>{SR.hint=true;drawSorong();sSide();};$('s-new').onclick=sNew;
+/* ---------- Tangga satuan ---------- */
+const TU={p:['km','hm','dam','m','dm','cm','mm'],m:['kg','hg','dag','g','dg','cg','mg']};
+const TS={q:'p',a:0,b:3,v:2.5,pos:null,ch:null};
+function fillSel(){const L=TU[TS.q];$('t-a').innerHTML=L.map((u,i)=>`<option value="${i}">${u}</option>`).join('');$('t-b').innerHTML=$('t-a').innerHTML;$('t-a').value=TS.a;$('t-b').value=TS.b;}
+function fmt(x){if(x===0)return '0';const a=Math.abs(x);if(a>=1e7||a<1e-4){const e=Math.floor(Math.log10(a));return f(x/Math.pow(10,e),2).replace(/,?0+$/,'')+' × 10'+String(e).replace('-','⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);}
+ let s=String(+x.toPrecision(10)).replace('.',',');const [i,d]=s.split(',');return i.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(d?','+d:'');}
+function drawTangga(){c.clearRect(0,0,W,H);const L=TU[TS.q],sx=i=>120+i*190,sy=i=>140+i*100;
+ L.forEach((u,i)=>{const on=i===TS.a||i===TS.b;c.fillStyle=u==='m'||u==='g'?J:(on?B:'#87ace3');c.beginPath();c.roundRect(sx(i),sy(i),180,90,12);c.fill();txt(u,sx(i)+90,sy(i)+46,{s:44,w:800,c:'#fff'});});
+ if(TS.a!==TS.b){const d=TS.b>TS.a?1:-1;for(let i=TS.a;i!==TS.b;i+=d){const x=sx(i)+90+d*95,y=sy(i)+45+d*50;txt(d>0?'×10':'÷10',x+(d>0?40:-40),y+(d>0?-50:50),{s:30,w:800,c:d>0?J:B});}}
+ if(TS.pos!==null){const i0=Math.floor(TS.pos),t=TS.pos-i0,i1=Math.min(L.length-1,i0+1);const x=sx(i0)+(sx(i1)-sx(i0))*t+90,y=sy(i0)+(sy(i1)-sy(i0))*t-26;dot(x,y,24,K);}
+ const n=TS.b-TS.a,r=TS.v*Math.pow(10,n);
+ txt(fmt(TS.v)+' '+L[TS.a]+'  =  '+fmt(r)+' '+L[TS.b],W/2,960,{s:58,w:800,c:B});
+ txt(n===0?'satuan sama':(Math.abs(n)+' anak tangga '+(n>0?'turun → dikali ':'naik → dibagi ')+fmt(Math.pow(10,Math.abs(n)))),W/2,1040,{s:32,c:G});}
+function tSide(msg){let h=`<div class="card"><div class="f">Ingat</div><b>turun</b> satu anak tangga: <b style="color:${J}">×10</b><br><b>naik</b> satu anak tangga: <b style="color:${B}">÷10</b></div>`;
+ if(TS.ch)h+=`<div class="card y"><div class="f">Tantangan</div><b style="font-size:22px">${fmt(TS.ch.v)} ${TU[TS.ch.q][TS.ch.a]} = … ${TU[TS.ch.q][TS.ch.b]}</b><br><input id="t-ans" type="text" inputmode="decimal" style="width:150px;height:40px;font-size:18px;border-radius:10px;border:2px solid #c9d6ec;padding:0 8px;margin-top:6px"> <button class="o" id="t-ck" style="height:40px">Periksa</button></div>`;
+ if(msg)h+=msg;h+=`<div class="card o"><div class="f">Waktu tidak memakai tangga 10</div>1 jam = 60 menit = 3 600 s</div>`;side(h);
+ if(TS.ch){$('t-ck').onclick=()=>{const v=num($('t-ans').value),r=TS.ch.v*Math.pow(10,TS.ch.b-TS.ch.a),ok=Math.abs(v-r)<=Math.abs(r)*1e-6+1e-12;const m=ok?`<div class="card g"><b>Tepat!</b> ${fmt(TS.ch.v)} ${TU[TS.ch.q][TS.ch.a]} = ${fmt(r)} ${TU[TS.ch.q][TS.ch.b]}</div>`:`<div class="card r"><b>Belum tepat.</b> Hitung anak tangganya, lalu tekan ▶ Ubah untuk melihat jalannya.</div>`;
+  if(ok){TS.q=TS.ch.q;TS.a=TS.ch.a;TS.b=TS.ch.b;TS.v=TS.ch.v;$('t-q').value=TS.q;fillSel();$('t-v').value=fmt(TS.v);drawTangga();}const keep=TS.ch;if(ok)TS.ch=null;tSide(m);if(!ok)TS.ch=keep;};}}
+function tRead(){TS.q=$('t-q').value;TS.a=+$('t-a').value;TS.b=+$('t-b').value;const v=num($('t-v').value);if(!isNaN(v))TS.v=v;}
+$('t-q').onchange=()=>{TS.q=$('t-q').value;fillSel();tRead();TS.pos=null;drawTangga();};
+['t-a','t-b'].forEach(id=>$(id).onchange=()=>{tRead();TS.pos=null;drawTangga();});$('t-v').oninput=()=>{tRead();drawTangga();};
+$('t-go').onclick=()=>{tRead();TS.pos=TS.a;const d=TS.b>TS.a?1:-1;if(TS.a===TS.b){drawTangga();return;}loop(dt=>{TS.pos+=d*dt*1.6;if((d>0&&TS.pos>=TS.b)||(d<0&&TS.pos<=TS.b)){TS.pos=TS.b;drawTangga();return false;}
+ if(d<0){const i0=Math.floor(TS.pos);drawTangga2(i0,TS.pos-i0);}else drawTangga();});};
+function drawTangga2(i0,t){const L=TU[TS.q];TS.pos=i0+t;drawTangga();}
+$('t-ch').onclick=()=>{const q=Math.random()<0.5?'p':'m';let a=Math.floor(Math.random()*7),b;do{b=Math.floor(Math.random()*7);}while(b===a||Math.abs(b-a)>4);
+ const vals=[1.5,2.5,3,4.2,7,12,25,0.8,750,350];TS.ch={q,a,b,v:vals[Math.floor(Math.random()*vals.length)]};tSide();};
+/* ---------- Stopwatch ayunan ---------- */
+const SW={t0:performance.now(),run:false,st:0,acc:0,rows:[]};
+const Tper=L=>2*Math.PI*Math.sqrt(L/100/9.8);
+function drawStop(){c.clearRect(0,0,W,H);const L=+$('w-l').value,T1=Tper(L),tt=(performance.now()-SW.t0)/1000,th=0.35*Math.cos(2*Math.PI*tt/T1),px=480,py=90,Lp=200+L*6.5;
+ line(px-200,py,px+200,py,G,10);const bx=px+Lp*Math.sin(th),by=py+Lp*Math.cos(th);line(px,py,bx,by,T,4);dot(bx,by,30,'#6b7a93');
+ 
+ const el=SW.run?(performance.now()-SW.st)/1000:SW.acc;
+ c.fillStyle='#fff';c.beginPath();c.roundRect(1000,200,520,260,36);c.fill();c.strokeStyle=SW.run?J:B;c.lineWidth=6;c.stroke();
+ txt(f(el,2)+' s',1260,320,{s:96,w:800,c:SW.run?J:B});txt(SW.run?'menghitung…':'stopwatch',1260,410,{s:28,c:G});
+ if(SW.rows.length){txt('Data waktu 10 ayunan (s):',1000,560,{s:28,a:'left',c:G});SW.rows.forEach((r,i)=>txt((i+1)+'.  '+f(r,2),1020,610+i*48,{s:32,a:'left',w:700,c:B}));}}
+function sideStop(){const R=SW.rows,L=+$('w-l').value;let h='';
+ if(R.length){const mean=R.reduce((a,b)=>a+b,0)/R.length,unc=R.length>1?(Math.max(...R)-Math.min(...R))/2:0.2;
+  h+=`<div class="card"><div class="f">Rata-rata (${R.length} data)</div><b class="big">${f(mean,2)} s</b></div><div class="card o"><div class="f">Ketidakpastian ≈ (terbesar − terkecil) ÷ 2</div><b class="big" style="color:${J}">± ${f(unc,2)} s</b></div>
+  <div class="card y">Waktu 10 ayunan = <b>(${f(mean,1)} ± ${f(Math.max(unc,0.05),1)}) s</b><br>Satu ayunan ≈ <b>${f(mean/10,2)} s</b><br><span class="f">Menurut teori, satu ayunan tali ${L} cm = ${f(Tper(L),2)} s</span></div>`;
+  if(R.length>=5)h+=`<div class="card g">Lima data sudah lengkap. Coba ganti panjang tali dan bandingkan!</div>`;}
+ else h+=`<div class="card">1. Tekan <b>Mulai</b> tepat saat beban berada di ujung.<br>2. Hitung 10 kali bolak-balik.<br>3. Tekan <b>Berhenti</b>, lalu <b>Catat</b>.</div><div class="card y"><div class="f">Mengapa 10 ayunan?</div>Kesalahan tanganmu (sekitar 0,2 s) terbagi ke 10 ayunan.</div>`;
+ side(h);}
+function stopLoop(){loop(()=>{drawStop();if(tab!=='stop')return false;});}
+$('w-ss').onclick=()=>{if(!SW.run){SW.run=true;SW.st=performance.now();$('w-ss').textContent='■ Berhenti';}else{SW.run=false;SW.acc=(performance.now()-SW.st)/1000;$('w-ss').textContent='▶ Mulai';}};
+$('w-rec').onclick=()=>{if(SW.run||SW.acc<=0)return;if(SW.rows.length>=5)SW.rows.shift();SW.rows.push(SW.acc);SW.acc=0;sideStop();};
+$('w-re').onclick=()=>{SW.rows=[];SW.acc=0;SW.run=false;$('w-ss').textContent='▶ Mulai';sideStop();};
+$('w-l').onchange=()=>{SW.rows=[];SW.acc=0;sideStop();};
+/* ---------- Termometer ---------- */
+let TC=27;
+function drawSuhu(){c.clearRect(0,0,W,H);const top=120,bot=860,Y=t=>bot-(t+273)/423*(bot-top);
+ [[380,'°C',x=>x,J],[960,'K',x=>x+273,B]].forEach(([x,lab,fn,col])=>{c.fillStyle='#fff';c.beginPath();c.roundRect(x-36,top-40,72,bot-top+60,36);c.fill();c.strokeStyle=T;c.lineWidth=4;c.stroke();
+  dot(x,bot+60,64,col);c.fillStyle=col;c.fillRect(x-18,Y(TC),36,bot+60-Y(TC));txt(lab,x,top-90,{s:48,w:800,c:col});
+  [-273,-200,-100,0,100,150].forEach(t=>{line(x+36,Y(t),x+70,Y(t),T,3);txt(String(fn(t)).replace('-','−'),x+80,Y(t),{s:30,a:'left',w:700});});
+  txt(String(fn(TC)).replace('-','−')+' '+lab,x,bot+200,{s:52,w:800,c:col});});
+ [[100,'air mendidih'],[37,'tubuh'],[0,'es mencair'],[-273,'nol mutlak']].forEach(([t,s])=>{line(480,Y(t),860,Y(t),'#c9d6ec',2,[8,8]);txt(s,670,Y(t)-20,{s:26,c:G});});
+ line(420,Y(TC),920,Y(TC),K,4);}
+function sideSuhu(){side(`<div class="card"><div class="f">Mengubah ke kelvin</div><b style="font-size:24px;color:${B}">${f(TC,0)} + 273 = ${f(TC+273,0)} K</b></div>
+ <div class="card o"><div class="f">Fahrenheit</div><b style="font-size:24px;color:${J}">${f(TC*9/5+32,0)} °F</b><br><span class="f">°F = °C × 9 ÷ 5 + 32</span></div>
+ ${TC===-273?'<div class="card y"><b>Nol mutlak!</b> Suhu terendah yang mungkin. Partikel hampir tidak bergerak sama sekali.</div>':'<div class="card y"><div class="f">Satu langkah 1 °C = satu langkah 1 K. Yang berbeda hanya titik nolnya.</div></div>'}
+ <div class="card"><div class="f">Kelvin tidak pernah negatif. Kelvin sangat penting di Bab 5 saat mempelajari mesin.</div></div>`);}
+$('h-c').oninput=e=>{TC=+e.target.value;$('h-cv').textContent=String(TC).replace('-','−')+' °C';drawSuhu();sideSuhu();};
+document.querySelectorAll('#c-suhu button[data-c]').forEach(b=>b.onclick=()=>{TC=+b.dataset.c;$('h-c').value=TC;$('h-cv').textContent=String(TC).replace('-','−')+' °C';drawSuhu();sideSuhu();});
+/* ---------- umum ---------- */
+function draw(){stop();$('sub').textContent=SUB[tab];
+ if(tab==='mistar'){drawMistar();mSide();}else if(tab==='sorong'){drawSorong();sSide();}else if(tab==='tangga'){drawTangga();tSide();}else if(tab==='stop'){sideStop();stopLoop();}else{drawSuhu();sideSuhu();}}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='c-'+tab));draw();});
+document.addEventListener('keydown',e=>e.stopPropagation());
+const fit=()=>{const s=Math.min(innerWidth/1280,innerHeight/720);$('stage').style.transform=`scale(${s})`;};
+addEventListener('resize',fit);fit();fillSel();mNew();draw();
+}
+</script></div></body></html>

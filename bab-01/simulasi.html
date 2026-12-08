@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Laboratorium Penjelajah</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:"Segoe UI",Roboto,system-ui,sans-serif;color:#16203a}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+h2{position:absolute;left:30px;top:16px;margin:0;font-size:26px;color:#1552a3;font-weight:800}
+.tabs{position:absolute;right:24px;top:14px;display:flex;gap:5px}
+.tabs button{font-size:15px;padding:0 12px;height:40px}
+.tabs button.on{background:#1552a3;border-color:#1552a3;color:#fff}
+.sub{position:absolute;left:32px;top:60px;font-size:17px;color:#3d4a66;width:1220px}
+canvas,.area{position:absolute;left:30px;top:92px;width:820px;height:540px;background:#f4f8ff;border-radius:16px}
+.area{display:none;padding:22px}
+.side{position:absolute;left:870px;top:92px;width:380px;height:540px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.card{background:#eef6ff;border-radius:14px;padding:12px 16px;font-size:18px;line-height:1.45}
+.card.o{background:#fff3e6}.card.y{background:#fff8d6}.card.g{background:#e6f6ea}.card.r{background:#fde8e8}
+.card b.big{font-size:30px;color:#1552a3}
+.f{font-size:16px;color:#3d4a66}
+.ctrl{position:absolute;left:24px;right:24px;top:646px;height:62px;display:flex;align-items:center;gap:14px;background:#f4f7fc;border-radius:16px;padding:0 14px;font-size:17px}
+button,select{font-weight:700;font-size:17px;font-family:inherit;height:44px;padding:0 14px;border-radius:12px;border:2px solid #c9d6ec;background:#fff;color:#16203a;cursor:pointer}
+button.p{background:#1552a3;border-color:#1552a3;color:#fff}
+button.o{background:#f4812e;border-color:#f4812e;color:#fff}
+input[type=range]{width:240px;accent-color:#f4812e}
+.lb{font-size:15px;color:#3d4a66;line-height:1.1}
+.val{font-weight:800;color:#1552a3;min-width:80px}
+.pane{display:none;gap:14px;align-items:center}.pane.on{display:flex}
+.ev{background:#fff;border:3px solid #1552a3;border-radius:20px;padding:22px;text-align:center;font-size:30px;font-weight:800;color:#1552a3;margin:10px 40px 24px}
+.ev small{display:block;font-size:17px;font-weight:600;color:#3d4a66;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:0 10px}
+.grid button{height:120px;font-size:22px;border-width:3px;border-radius:18px;line-height:1.2;white-space:normal}
+.grid button.ok{background:#2e9e4f;border-color:#2e9e4f;color:#fff}
+.grid button.no{background:#fde8e8;border-color:#d64545;color:#a02020}
+table{border-collapse:collapse;width:100%;font-size:16px;background:#fff;border-radius:10px;overflow:hidden}
+th{background:#1552a3;color:#fff;padding:6px 4px;font-weight:700}td{padding:5px 4px;text-align:center;border-bottom:1px solid #e3eaf6}
+tr.hl td{background:#fff3e6}
+.chain{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:16px 0 26px}
+.chain .e{padding:14px 18px;border-radius:16px;font-weight:800;font-size:20px;color:#fff;opacity:0;transform:scale(.8);transition:all .45s}
+.chain .e.on{opacity:1;transform:scale(1)}
+.chain .ar{font-size:30px;color:#1552a3;opacity:0;transition:opacity .45s}.chain .ar.on{opacity:1}
+.bar{display:flex;height:64px;border-radius:14px;overflow:hidden;margin:6px 30px;border:2px solid #c9d6ec}
+.bar div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px;transition:width .8s;white-space:nowrap;overflow:hidden}
+</style></head><body><div id="stage">
+<h2>Laboratorium Penjelajah</h2>
+<div class="tabs"><button data-t="peta" class="on">Peta Fisika</button><button data-t="ukuran">Tangga Ukuran</button><button data-t="adil">Percobaan Adil</button><button data-t="energi">Rantai Energi</button></div>
+<div class="sub" id="sub"></div>
+<canvas id="cv" width="1640" height="1080"></canvas>
+<div class="area" id="a-peta"><div class="ev" id="p-ev"></div><div class="grid" id="p-grid"></div></div>
+<div class="area" id="a-energi"><div style="font-size:20px;font-weight:700;color:#1552a3;text-align:center;margin-top:6px" id="e-name"></div><div class="chain" id="e-chain"></div>
+<div style="text-align:center;font-weight:700;color:#3d4a66;margin-bottom:4px">Ke mana 100 bagian energi masuk pergi?</div><div class="bar" id="e-bar"></div><div class="f" style="text-align:center;margin-top:10px" id="e-note"></div></div>
+<div class="side" id="side"></div>
+<div class="ctrl">
+ <div class="pane on" id="c-peta"><button class="o" id="p-next">Kejadian berikutnya ▶</button><button id="p-re">Mulai ulang</button><span class="f">Pilih wilayah fisika yang paling cocok. Beberapa kejadian punya lebih dari satu jawaban.</span></div>
+ <div class="pane" id="c-ukuran"><span class="lb">Geser<br>ukuran</span><input type="range" id="u-s" min="-10" max="11" step="0.1" value="0" style="width:520px"><span class="val" id="u-v" style="min-width:200px"></span></div>
+ <div class="pane" id="c-adil">
+  <span class="lb">Panjang<br>tali</span><select id="a-l"><option value="25">25 cm</option><option value="50" selected>50 cm</option><option value="75">75 cm</option><option value="100">100 cm</option></select>
+  <span class="lb">Beban</span><select id="a-m"><option value="1" selected>1 mur</option><option value="2">2 mur</option><option value="3">3 mur</option></select>
+  <span class="lb">Simpangan<br>awal</span><select id="a-a"><option value="10" selected>10°</option><option value="20">20°</option><option value="30">30°</option></select>
+  <button class="o" id="a-go">▶ Ukur 10 ayunan</button><button id="a-re">Hapus tabel</button>
+ </div>
+ <div class="pane" id="c-energi"><span class="lb">Pilih<br>alat</span><select id="e-s"></select><button class="o" id="e-go">▶ Tunjukkan perubahan energi</button></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),W=1640,H=1080;
+const B='#1552a3',J='#f4812e',K='#e0a800',T='#16203a',G='#3d4a66';
+const f=(n,d=1)=>{const p=Math.pow(10,d);let s=(Math.round(Math.abs(n)*p)/p).toFixed(d);return (n<0?'−':'')+s.replace('.',',');};
+let tab='peta',raf=null;
+function txt(s,x,y,o={}){c.font=`${o.w||600} ${o.s||26}px Segoe UI,Roboto,sans-serif`;c.fillStyle=o.c||T;c.textAlign=o.a||'center';c.textBaseline=o.b||'middle';c.fillText(s,x,y);}
+function line(x1,y1,x2,y2,col,w,d){c.strokeStyle=col;c.lineWidth=w;c.setLineDash(d||[]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([]);}
+function dot(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill();}
+function side(h){$('side').innerHTML=h;}
+function stop(){if(raf)cancelAnimationFrame(raf);raf=null;}
+function loop(fn){stop();let last=performance.now();const step=now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;if(fn(dt)===false){raf=null;return;}raf=requestAnimationFrame(step);};raf=requestAnimationFrame(step);}
+const SUB={peta:'Setiap kejadian sehari-hari termasuk wilayah fisika tertentu. Tebak wilayahnya, lalu lihat penjelasannya.',
+ ukuran:'Geser penggeser untuk berjalan di tangga ukuran, dari atom sampai jarak Bumi–Matahari. Setiap satu langkah = 10 kali lebih besar.',
+ adil:'Seperti Rani: ubah satu hal saja, ukur waktu 10 ayunan, lalu bandingkan dua baris terakhir di tabel.',
+ energi:'Energi berubah bentuk dari satu alat ke alat lain, tetapi jumlah seluruhnya tetap.'};
+/* ---------- Peta Fisika ---------- */
+const WIL=['Gerak dan Gaya','Panas dan Suhu','Gelombang dan Bunyi','Listrik dan Magnet','Cahaya','Atom dan Alam Semesta'];
+const EV=[['Senar gitar dipetik',[2],'Senar bergetar dan menghasilkan bunyi.'],['Es batu mencair di dalam gelas',[1],'Kalor berpindah dari udara ke es.'],['Jarum kompas menunjuk utara',[3],'Bumi berperilaku seperti magnet raksasa.'],['Pelangi muncul setelah hujan',[4],'Cahaya Matahari diuraikan oleh titik-titik air.'],
+ ['Bola menggelinding di lapangan',[0],'Gerak bola dan gesekan dengan rumput.'],['Matahari bersinar',[5],'Inti hidrogen bergabung menjadi helium (fusi).'],['Alarm berbunyi kring!',[2,3],'Bunyi; alarm digital juga memakai listrik.'],['Nasi ditanak di rice cooker',[1,3],'Energi listrik diubah menjadi panas.'],
+ ['Sepeda dikayuh ke sekolah',[0],'Gaya kaki membuat sepeda bergerak.'],['Gema di dalam gua',[2],'Bunyi dipantulkan dinding gua.'],['Pensil tampak patah di dalam air',[4],'Cahaya dibelokkan saat masuk ke air (pembiasan).'],['Lampu menyala saat sakelar ditekan',[3,4],'Arus listrik menyalakan lampu yang memancarkan cahaya.'],
+ ['Sendok logam terasa panas di dalam teh',[1],'Kalor merambat melalui logam (konduksi).'],['Bulan mengelilingi Bumi',[0,5],'Gaya gravitasi; Bulan juga benda langit di alam semesta.'],['Ombak memecah di pantai',[2,0],'Gelombang air membawa energi.'],['Fosil diukur umurnya dengan karbon-14',[5],'Inti radioaktif berubah dengan waktu paruh tetap.'],
+ ['Dinamo sepeda menyalakan lampu',[3,0],'Gerak roda diubah menjadi listrik.'],['Bayangan terbentuk di belakang pohon',[4],'Cahaya merambat lurus dan terhalang pohon.']];
+const PT={order:[],i:0,score:0,done:0,ans:false};
+function pReset(){PT.order=EV.map((_,i)=>i).sort(()=>Math.random()-0.5);PT.i=0;PT.score=0;PT.done=0;pShow();}
+function pShow(){PT.ans=false;const e=EV[PT.order[PT.i]];$('p-ev').innerHTML=`<small>Kejadian ${PT.i+1} dari ${EV.length}</small>${e[0]}`;
+ $('p-grid').innerHTML=WIL.map((w,k)=>`<button data-k="${k}">${w}</button>`).join('');
+ $('p-grid').querySelectorAll('button').forEach(b=>b.onclick=()=>pAns(+b.dataset.k));pSide();}
+function pAns(k){if(PT.ans)return;PT.ans=true;const e=EV[PT.order[PT.i]],ok=e[1].includes(k);PT.done++;if(ok)PT.score++;
+ $('p-grid').querySelectorAll('button').forEach(b=>{const j=+b.dataset.k;if(e[1].includes(j))b.classList.add('ok');else if(j===k)b.classList.add('no');});
+ pSide(ok?'g':'r',(ok?'<b>Tepat!</b> ':'<b>Belum tepat.</b> ')+e[2]+(e[1].length>1?' <br><span class="f">Kejadian ini masuk ke lebih dari satu wilayah.</span>':''));}
+function pSide(k,msg){side(`<div class="card"><div class="f">Skor</div><b class="big">${PT.score} / ${PT.done}</b></div>`+(msg?`<div class="card ${k}">${msg}</div>`:'<div class="card y">Pikirkan: apa yang terjadi? Ada benda bergerak, panas berpindah, bunyi, listrik, cahaya, atau atom?</div>')+
+ (PT.done===EV.length?`<div class="card o"><b>Selesai!</b> Kamu menjawab ${PT.score} dari ${EV.length} dengan tepat.</div>`:'')+'<div class="card"><div class="f">Ingat: fisika adalah cara bertanya “mengapa” dan “bagaimana” tentang alam.</div></div>');}
+$('p-next').onclick=()=>{if(PT.i<EV.length-1){PT.i++;pShow();}else pSide();};$('p-re').onclick=pReset;
+/* ---------- Tangga Ukuran ---------- */
+const OB=[[-10,'Atom','0,000 000 000 1 m','Satu juta atom berjajar baru setebal sehelai rambut.'],[-4,'Tebal rambut','0,000 1 m','Ukur dengan mikrometer sekrup.'],[-2.3,'Semut','0,005 m','Sekitar setengah sentimeter.'],[0.18,'Tinggi badanmu','1,5 m','Ukur dengan meteran gulung.'],
+ [2.12,'Tugu Monas','132 m','Sekitar 88 kali tinggi badanmu.'],[3.47,'Gunung Gede','2 958 m','Gunung di dekat Sukabumi.'],[7.1,'Garis tengah Bumi','12 742 000 m','Al-Biruni mengukurnya dari puncak bukit.'],[11.18,'Jarak Bumi–Matahari','150 000 000 000 m','Cahaya Matahari perlu sekitar 8 menit untuk sampai ke Bumi.']];
+let UX=0;
+function sup(n){return String(n).replace('-','⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);}
+function drawUkuran(){c.clearRect(0,0,W,H);const x0=110,x1=1500,X=e=>x0+(e+10)/21*(x1-x0),y=600;
+ line(x0,y,x1,y,G,6);
+ for(let e=-10;e<=11;e++){line(X(e),y-14,X(e),y+14,G,3);if(e%2===0)txt('10'+sup(e),X(e),y+56,{s:34,w:700,c:G});}
+ txt('meter',x1+75,y+56,{s:30,c:G});
+ let near=OB.reduce((a,o)=>Math.abs(o[0]-UX)<Math.abs(a[0]-UX)?o:a);
+ const LV=[-1,1,-1,1,-2,2,-1,1];
+ OB.forEach((o,i)=>{const hl=o===near,lv=LV[i],up=lv<0,dy=Math.abs(lv)===2?240:150;dot(X(o[0]),y,hl?18:12,hl?J:B);
+  line(X(o[0]),y+(up?-20:20),X(o[0]),y+(up?-dy:dy),hl?J:'#9fb3d6',3);
+  txt(o[1],X(o[0]),y+(up?-dy-30:dy+35),{s:hl?40:30,w:hl?800:700,c:hl?J:B,a:i===7?'right':i===0?'left':'center'});});
+ // pointer
+ c.fillStyle=K;c.beginPath();c.moveTo(X(UX),y-24);c.lineTo(X(UX)-30,y-80);c.lineTo(X(UX)+30,y-80);c.fill();
+ // perbandingan kotak
+ txt('Setiap angka pangkat naik 1 → ukuran 10 kali lebih besar',W/2,110,{s:40,w:800,c:B});const e0=Math.floor(UX),m0=Math.pow(10,UX-e0);txt('penggeser: ≈ '+f(m0,1)+' × 10'+sup(e0)+' m',W/2,190,{s:44,w:800,c:J});
+
+ const e=Math.floor(UX),m=Math.pow(10,UX-e);
+ $('u-v').textContent='≈ '+f(m,1)+' × 10'+sup(e)+' m';
+ side(`<div class="card o"><div class="f">Benda terdekat</div><b class="big" style="color:${J}">${near[1]}</b><br>sekitar ${near[2]}</div><div class="card">${near[3]}</div>
+ <div class="card y"><div class="f">Notasi ilmiah</div><b style="font-size:24px;color:${B}">${near[2].replace(/ m$/,'')} m</b><br>ditulis ringkas sebagai <b>10<sup>${Math.round(near[0])}</sup> m</b> (dibulatkan)</div>
+ <div class="card"><div class="f">Dari atom sampai jarak Bumi–Matahari ada 21 langkah ×10. Pelajari cara menulisnya di Bab 2.</div></div>`);}
+$('u-s').oninput=e=>{UX=+e.target.value;drawUkuran();};
+/* ---------- Percobaan Adil ---------- */
+const AD={rows:[],run:null,th:0,t:0};
+const per=(L,a)=>2*Math.PI*Math.sqrt(L/100/9.8)*(1+Math.pow(a*Math.PI/180,2)/16);
+function cur(){return {L:+$('a-l').value,m:+$('a-m').value,a:+$('a-a').value};}
+function drawAdil(){c.clearRect(0,0,W,H);const s=cur(),px=520,py=120,Lp=170+s.L*6.2;
+ line(px-220,py,px+220,py,G,10);line(px,py,px,py-60,G,8);line(px-260,py-60,px+40,py-60,G,8);
+ const amp=s.a*Math.PI/180;let th=AD.run?AD.th:amp;
+ const bx=px+Lp*Math.sin(th),by=py+Lp*Math.cos(th);
+ line(px,py,px+Lp*Math.sin(amp),py+Lp*Math.cos(amp),'#c9d6ec',2,[8,8]);line(px,py,px+Lp*Math.sin(-amp),py+Lp*Math.cos(-amp),'#c9d6ec',2,[8,8]);
+ line(px,py,bx,by,T,4);for(let k=0;k<s.m;k++){c.fillStyle='#6b7a93';c.beginPath();for(let j=0;j<6;j++){const a=j*Math.PI/3;c.lineTo(bx+36*Math.cos(a),by+20+k*34+36*Math.sin(a)*0.6);}c.fill();dot(bx,by+20+k*34,9,'#f4f8ff');}
+ txt(s.L+' cm',px-30-Lp*0.0,py+Lp/2,{s:26,a:'right',c:B});txt(s.a+'°',px+70,py+80,{s:26,c:J});
+ // stopwatch
+ const t=AD.run?AD.t:(AD.rows.length?AD.rows[AD.rows.length-1].T:0);
+ c.fillStyle='#fff';c.beginPath();c.roundRect(1080,140,460,200,30);c.fill();c.strokeStyle=B;c.lineWidth=5;c.stroke();
+ txt(f(t,1)+' s',1310,230,{s:80,w:800,c:B});txt(AD.run?('ayunan ke-'+Math.min(10,Math.floor(AD.t/AD.run.T1)+1)):'waktu 10 ayunan',1310,305,{s:24,c:G});
+ if(AD.run)txt('jam percobaan dipercepat 4×',1310,380,{s:22,c:G});}
+function judge(){const R=AD.rows;if(R.length<2)return '<div class="card y">Ukur sekali lagi dengan <b>satu</b> hal yang diubah, lalu bandingkan.</div>';
+ const a=R[R.length-2],b=R[R.length-1],nm={L:'panjang tali',m:'beban',a:'simpangan awal'},ch=Object.keys(nm).filter(k=>a[k]!==b[k]);
+ if(ch.length===0)return '<div class="card y">Kedua baris sama. Ini <b>pengulangan</b>: bagus untuk melihat ketidakpastian. Selisihnya kecil karena tangan dan stopwatch.</div>';
+ if(ch.length>1)return `<div class="card r"><b>Tidak adil.</b> Kamu mengubah ${ch.map(k=>nm[k]).join(' dan ')} sekaligus. Kita tidak tahu mana yang menyebabkan perubahan waktu.</div>`;
+ const k=ch[0],d=b.T-a.T;let kes;
+ if(k==='L')kes=d>0?'Tali lebih panjang → ayunan lebih <b>lambat</b>.':'Tali lebih pendek → ayunan lebih <b>cepat</b>.';
+ else if(k==='m')kes='Waktunya hampir sama. Berat beban <b>tidak</b> memengaruhi waktu ayunan.';
+ else kes='Waktunya hanya berubah sedikit sekali. Simpangan kecil hampir tidak berpengaruh.';
+ return `<div class="card g"><b>Adil!</b> Hanya ${nm[k]} yang berubah.</div><div class="card o">${kes}<br><span class="f">Selisih: ${f(Math.abs(d),1)} s</span></div>`;}
+function adilSide(){const R=AD.rows.slice(-6);side(`<table><tr><th>#</th><th>Tali</th><th>Beban</th><th>Simp.</th><th>10 ayunan</th></tr>${R.map((r,i)=>`<tr class="${i>=R.length-2?'hl':''}"><td>${AD.rows.length-R.length+i+1}</td><td>${r.L} cm</td><td>${r.m}</td><td>${r.a}°</td><td><b>${f(r.T,1)} s</b></td></tr>`).join('')||'<tr><td colspan="5">Belum ada data</td></tr>'}</table>`+judge());}
+$('a-go').onclick=()=>{const s=cur(),T1=per(s.L,s.a),noise=(Math.random()-0.5)*0.3;AD.run={T1,tot:10*T1};AD.t=0;
+ loop(dt=>{AD.t+=dt*4;AD.th=s.a*Math.PI/180*Math.cos(2*Math.PI*AD.t/T1);if(AD.t>=AD.run.tot){AD.rows.push({...s,T:AD.run.tot+noise});AD.run=null;drawAdil();adilSide();return false;}drawAdil();});};
+$('a-re').onclick=()=>{stop();AD.run=null;AD.rows=[];drawAdil();adilSide();};
+['a-l','a-m','a-a'].forEach(id=>$(id).onchange=()=>{if(!AD.run)drawAdil();});
+/* ---------- Rantai Energi ---------- */
+const CL={listrik:'#1552a3',gerak:'#2e9e4f',panas:'#d9480f',cahaya:'#e0a800',bunyi:'#7048e8',kimia:'#8a5a2b',tinggi:'#0c8599'};
+const AL=[['Kipas angin',['listrik','gerak'],[['gerak',70],['panas',25],['bunyi',5]],'Sebagian energi listrik menjadi panas di motor dan bunyi dengung.'],
+ ['Setrika listrik',['listrik','panas'],[['panas',100]],'Hampir semua energi listrik menjadi panas, memang itu tujuannya.'],
+ ['Lampu LED',['listrik','cahaya'],[['cahaya',40],['panas',60]],'Lampu LED lebih hemat daripada lampu pijar (cahaya 5, panas 95).'],
+ ['Lampu pijar',['listrik','panas','cahaya'],[['cahaya',5],['panas',95]],'Filamen dipanaskan sampai berpijar; kebanyakan energi menjadi panas.'],
+ ['Dinamo sepeda',['kimia','gerak','listrik','cahaya'],[['cahaya',20],['panas',80]],'Energi dari makanan → otot → roda → dinamo → lampu.'],
+ ['Air terjun PLTA',['tinggi','gerak','listrik'],[['listrik',85],['panas',12],['bunyi',3]],'Energi tinggi air diubah turbin dan generator menjadi listrik.'],
+ ['Bara api',['kimia','panas','cahaya'],[['panas',90],['cahaya',10]],'Energi kimia arang dilepas sebagai panas dan cahaya.'],
+ ['Pengeras suara',['listrik','gerak','bunyi'],[['bunyi',10],['panas',90]],'Membran bergetar menghasilkan bunyi; sisanya menjadi panas.']];
+AL.forEach((a,i)=>$('e-s').insertAdjacentHTML('beforeend',`<option value="${i}">${a[0]}</option>`));
+let EI=0;
+function energiShow(anim){const a=AL[EI];$('e-name').textContent=a[0];
+ $('e-chain').innerHTML=a[1].map((e,i)=>(i?'<span class="ar">➜</span>':'')+`<span class="e" style="background:${CL[e]}">energi ${e}</span>`).join('');
+ $('e-bar').innerHTML=a[2].map(([e,p])=>`<div style="width:0%;background:${CL[e]}" data-w="${p}">${p>=8?e+' '+p:''}</div>`).join('');
+ $('e-note').textContent=a[3];
+ const els=[...$('e-chain').children];
+ if(!anim){els.forEach(x=>x.classList.add('on'));$('e-bar').querySelectorAll('div').forEach(d=>d.style.width=d.dataset.w+'%');}
+ else{els.forEach((x,i)=>setTimeout(()=>x.classList.add('on'),i*350));setTimeout(()=>$('e-bar').querySelectorAll('div').forEach(d=>d.style.width=d.dataset.w+'%'),els.length*350);}
+ const tot=a[2].reduce((s,x)=>s+x[1],0);
+ side(`<div class="card"><div class="f">Energi masuk</div><b class="big">100 bagian</b></div><div class="card o"><div class="f">Energi keluar (dijumlahkan)</div><b class="big" style="color:${J}">${a[2].map(x=>x[1]).join(' + ')} = ${tot}</b></div>
+ <div class="card g"><b>Jumlahnya tetap.</b> Energi tidak hilang dan tidak muncul begitu saja; ia hanya berubah bentuk.</div>
+ <div class="card y"><div class="f">Panas yang terbuang tetap energi, tetapi sulit dipakai lagi. Kamu akan mempelajarinya di Bab 5 (Kalor dan Mesin).</div></div>`);}
+$('e-s').onchange=e=>{EI=+e.target.value;energiShow(false);};$('e-go').onclick=()=>energiShow(true);
+/* ---------- umum ---------- */
+function draw(){stop();$('sub').textContent=SUB[tab];const html=tab==='peta'||tab==='energi';cv.style.display=html?'none':'block';
+ document.querySelectorAll('.area').forEach(a=>a.style.display=a.id==='a-'+tab?'block':'none');
+ if(tab==='peta')pSide();else if(tab==='ukuran')drawUkuran();else if(tab==='adil'){drawAdil();adilSide();}else energiShow(false);}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='c-'+tab));draw();});
+document.addEventListener('keydown',e=>e.stopPropagation());
+const fit=()=>{const s=Math.min(innerWidth/1280,innerHeight/720);$('stage').style.transform=`scale(${s})`;};
+addEventListener('resize',fit);fit();pReset();draw();
+}
+</script></div></body></html>
