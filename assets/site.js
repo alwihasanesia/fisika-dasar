@@ -3,7 +3,7 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const t=b.dat
 
 (function(){
 const EP=(window.FD_ENDPOINT||'').trim();
-const root=document.querySelector('script[src$="assets/site.js"]').getAttribute('src').replace('assets/site.js','');
+const root=document.querySelector('script[src*="assets/site.js"]').getAttribute('src').replace(/assets\/site\.js.*$/,'');
 const pn=location.pathname.replace(/\/index\.html$/,'/');const page=(pn.match(/fisika-dasar(\/.*)$/)||[,pn])[1]||'/';
 function send(o){if(!EP)return Promise.resolve();return fetch(EP,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).catch(()=>{});}
 const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
