@@ -1,4 +1,6 @@
 
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const t=b.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Tersalin ✓';setTimeout(()=>b.textContent='Salin nomor',2000);}).catch(()=>{prompt('Salin nomor ini:',t);});});
+
 (function(){
 const EP=(window.FD_ENDPOINT||'').trim();
 const root=document.querySelector('script[src$="assets/site.js"]').getAttribute('src').replace('assets/site.js','');
