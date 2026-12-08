@@ -15,8 +15,8 @@ if(EP){try{const k='fdv'+page;if(!sessionStorage.getItem(k)){sessionStorage.setI
 const M=document.getElementById('dlm');
 function lanjut(a){const t=document.createElement('a');t.href=a.href;if(a.hasAttribute('download'))t.download=a.getAttribute('download');else t.target='_blank';document.body.appendChild(t);t.click();t.remove();}
 function gerbang(a){
- M.innerHTML='<div class="mbox" role="dialog" aria-modal="true"><h3>Sebelum mengunduh</h3><p>Isi buku tamu singkat ini satu kali saja. Data hanya dipakai penulis untuk mengetahui siapa yang memakai buku ini dan tidak dibagikan kepada pihak lain.</p>'+
- '<div class="fld">Nama<input id="g-n" autocomplete="name" maxlength="100"></div><div class="fld">Instansi atau sekolah<input id="g-i" autocomplete="organization" maxlength="150"></div><div class="fld">E-mail<input id="g-e" type="email" autocomplete="email" maxlength="120"></div>'+
+ M.innerHTML='<div class="mbox" role="dialog" aria-modal="true"><h3>Sebelum mengunduh</h3><p>Isi buku tamu singkat ini satu kali saja. Data hanya dipakai penulis untuk mengetahui siapa saja yang memakai buku ini dan tidak dibagikan kepada pihak lain.</p>'+
+ '<div class="fld">Nama<input id="g-n" autocomplete="name" maxlength="100"></div><div class="fld">Asal sekolah<input id="g-i" autocomplete="organization" maxlength="150" placeholder="Contoh: SMP Negeri 1 Kebonpedes"></div><div class="fld">E-mail<input id="g-e" type="email" autocomplete="email" maxlength="120"></div>'+
  '<label class="chk"><input type="checkbox" id="g-c"> Saya setuju data ini disimpan oleh penulis untuk keperluan di atas.</label><div class="err" id="g-x"></div>'+
  '<div class="mact"><button class="btn o" id="g-b">Batal</button><button class="btn" id="g-s">Simpan dan unduh</button></div></div>';
  M.hidden=false;document.getElementById('g-n').focus();
@@ -24,10 +24,10 @@ function gerbang(a){
  M.onclick=e=>{if(e.target===M)M.hidden=true;};
  document.getElementById('g-s').onclick=()=>{
   const n=document.getElementById('g-n').value.trim(),i=document.getElementById('g-i').value.trim(),em=document.getElementById('g-e').value.trim(),x=document.getElementById('g-x');
-  if(n.length<2){x.textContent='Nama belum diisi.';return;}if(i.length<2){x.textContent='Instansi belum diisi.';return;}
+  if(n.length<2){x.textContent='Nama belum diisi.';return;}if(i.length<2){x.textContent='Asal sekolah belum diisi.';return;}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){x.textContent='Alamat e-mail belum benar.';return;}
   if(!document.getElementById('g-c').checked){x.textContent='Centang persetujuan terlebih dahulu.';return;}
-  const reg={nama:n,instansi:i,email:em};store.set('fd_tamu',reg);send(Object.assign({jenis:'unduhan',berkas:a.dataset.dl},reg));M.hidden=true;lanjut(a);};
+  const reg={nama:n,sekolah:i,email:em};store.set('fd_tamu',reg);send(Object.assign({jenis:'unduhan',berkas:a.dataset.dl},reg));M.hidden=true;lanjut(a);};
 }
 document.querySelectorAll('a[data-dl]').forEach(a=>a.addEventListener('click',e=>{
  if(!EP)return;e.preventDefault();const reg=store.get('fd_tamu');
@@ -49,7 +49,7 @@ if(S){
  fetch(EP+'?statistik=1').then(r=>r.json()).then(d=>{
   const nama={'/':'Beranda','/masukan.html':'Masukan','/statistik.html':'Statistik'};for(let i=1;i<=12;i++)nama['/bab-'+String(i).padStart(2,'0')+'/']='Bab '+i;
   const f=n=>Number(n).toLocaleString('id-ID');
-  let h='<div class="kpi"><div><b>'+f(d.total)+'</b><span>kunjungan halaman</span></div><div><b>'+f(d.hariIni)+'</b><span>kunjungan hari ini</span></div><div><b>'+f(d.unduhan)+'</b><span>unduhan materi</span></div><div><b>'+f(d.instansi)+'</b><span>instansi pengunduh</span></div></div>';
+  let h='<div class="kpi"><div><b>'+f(d.total)+'</b><span>kunjungan halaman</span></div><div><b>'+f(d.hariIni)+'</b><span>kunjungan hari ini</span></div><div><b>'+f(d.unduhan)+'</b><span>unduhan materi</span></div><div><b>'+f(d.sekolah)+'</b><span>sekolah pengunduh</span></div></div>';
   const hp=Object.entries(d.perHalaman).filter(([k])=>nama[k]).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...hp.map(x=>x[1]));
   h+='<div class="chart"><h3>Kunjungan per halaman</h3><div class="bars">'+hp.map(([k,v])=>'<div class="row"><span>'+nama[k]+'</span><div class="tr"><div class="fl" style="width:'+(v/mx*100)+'%"></div></div><b>'+f(v)+'</b></div>').join('')+'</div></div>';
   const pad=x=>String(x).padStart(2,'0');const days=[];for(let i=29;i>=0;i--){const t=new Date(Date.now()-i*864e5);days.push(t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate()));}
