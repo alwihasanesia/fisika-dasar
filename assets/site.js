@@ -46,8 +46,9 @@ if(F){
   send({jenis:'masukan',nama:F.nama.value,peran:F.peran.value,bab:F.bab.value,nilai:F.dataset.nilai||'',pesan:F.pesan.value}).then(()=>{F.outerHTML='<div class="ok">Terima kasih! Masukan Anda sudah terkirim kepada penulis.</div>';});};
 }
 
-// pesanan buku guru (DANA Rp25.000)
+// pesanan buku guru (QRIS/DANA Rp25.000)
 const HARGA=25000,DANA='085862814767',WA='6285862814767';
+const QRIS=(()=>{const l=document.querySelector('link[href*="assets/style.css"]');return l?new URL('qris/',l.href).href:'assets/qris/';})();
 function rp(n){return 'Rp'+n.toLocaleString('id-ID');}
 function salin(btn,t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{const o=btn.textContent;btn.textContent='Tersalin ✓';setTimeout(()=>btn.textContent=o,1800);}).catch(()=>prompt('Salin:',t));}
 function pesan(){
@@ -69,10 +70,12 @@ function pesan(){
   const o={kode,nama:n,sekolah:s,email:em,wa:w,harga:HARGA};store.set('fd_pesanan',o);send(Object.assign({jenis:'pesanan'},o));bayar(o);};
 }
 function bayar(o){
- const pesanWA='Assalamu\'alaikum. Saya sudah mentransfer '+rp(HARGA)+' via DANA untuk Buku Guru Fisika Dasar.\nKode pesanan: '+o.kode+'\nNama: '+o.nama+'\nAsal sekolah: '+o.sekolah+'\nE-mail: '+o.email+'\nBukti transfer saya lampirkan.';
- M.innerHTML='<div class="mbox" role="dialog" aria-modal="true"><div class="step"><span>1. Data pemesan</span><span class="on">2. Pembayaran</span><span class="on">3. Konfirmasi</span></div><h3>Pembayaran via DANA</h3><p>Kode pesanan Anda: <span class="kode">'+o.kode+'</span></p>'+
+ const pesanWA='Assalamu\'alaikum. Saya sudah mentransfer '+rp(HARGA)+' (QRIS/DANA) untuk Buku Guru Fisika Dasar.\nKode pesanan: '+o.kode+'\nNama: '+o.nama+'\nAsal sekolah: '+o.sekolah+'\nE-mail: '+o.email+'\nBukti transfer saya lampirkan.';
+ M.innerHTML='<div class="mbox" role="dialog" aria-modal="true"><div class="step"><span>1. Data pemesan</span><span class="on">2. Pembayaran</span><span class="on">3. Konfirmasi</span></div><h3>Pembayaran</h3><p>Kode pesanan Anda: <span class="kode">'+o.kode+'</span></p>'+
+ '<div class="qris"><img src="'+QRIS+'qris.png" alt="QRIS Alwihasanesia Education" width="200" height="200"><div><b>Bayar dengan QRIS</b><p>Pindai dengan aplikasi apa pun yang berlogo QRIS: DANA, GoPay, OVO, ShopeePay, LinkAja, atau m-banking. Masukkan nominal <b>'+rp(HARGA)+'</b>.</p><p class="small">Membuka di HP? Simpan gambarnya, lalu pilih <i>unggah dari galeri</i> di menu pindai aplikasi Anda.</p><a class="btn o sm" href="'+QRIS+'QRIS-Alwihasanesia.jpg" download>Simpan gambar QRIS</a><div class="small" style="margin-top:6px">a.n. Alwihasanesia Education · NMID ID1026659711539</div></div></div>'+
+ '<p class="atau">atau transfer langsung ke DANA</p>'+
  '<div class="pay"><div class="r"><span>Nomor DANA</span><b>0858 6281 4767</b><button class="btn o sm" id="p-n">Salin</button></div><div class="r"><span>Jumlah</span><b>'+rp(HARGA)+'</b><button class="btn o sm" id="p-j">Salin</button></div></div>'+
- '<ol style="margin:0 0 12px;padding-left:20px;font-size:14.5px"><li>Buka aplikasi DANA, pilih <b>Kirim</b>, lalu masukkan nomor di atas.</li><li>Transfer tepat <b>'+rp(HARGA)+'</b>. Tulis kode pesanan di catatan bila ada kolomnya.</li><li>Simpan tangkapan layar bukti transfer.</li><li>Tekan tombol hijau di bawah untuk mengirim bukti melalui WhatsApp.</li></ol>'+
+ '<ol style="margin:0 0 12px;padding-left:20px;font-size:14.5px"><li>Pindai QRIS di atas, atau buka DANA, pilih <b>Kirim</b>, lalu masukkan nomor di atas.</li><li>Bayar tepat <b>'+rp(HARGA)+'</b>. Tulis kode pesanan di catatan bila ada kolomnya.</li><li>Simpan tangkapan layar bukti transfer.</li><li>Tekan tombol hijau di bawah untuk mengirim bukti melalui WhatsApp.</li></ol>'+
  '<p>Buku guru dikirim dalam bentuk PDF ke WhatsApp atau e-mail <b>'+o.email+'</b> setelah pembayaran diperiksa penulis.</p>'+
  '<div class="mact"><button class="btn o" id="p-x">Pesanan baru</button><button class="btn o" id="p-t">Tutup</button><a class="btn wa" id="p-wa" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent(pesanWA)+'">Kirim bukti via WhatsApp</a></div></div>';
  M.hidden=false;const g=id=>document.getElementById(id);

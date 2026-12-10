@@ -106,6 +106,7 @@ footer .in{max-width:1180px;margin:auto;padding:22px 20px;display:flex;flex-wrap
 .harga{font:700 30px Poppins,system-ui,sans-serif;color:var(--j)}.harga small{font:600 14px Inter,system-ui,sans-serif;color:var(--g)}
 .guru.mini{grid-template-columns:90px 1fr;padding:14px 18px;margin:26px 0 0;gap:16px}.guru.mini h3{margin:0 0 4px;font-size:18px}.guru.mini p{margin:0 0 8px;font-size:14px;color:var(--g)}
 .step{display:flex;gap:8px;margin:0 0 12px;font-size:13px;color:var(--g)}.step span{flex:1;border-top:4px solid #dbe4f3;padding-top:4px}.step span.on{border-color:var(--j);color:var(--t);font-weight:700}
+.qris{display:flex;gap:16px;align-items:center;background:#f6f8fb;border-radius:14px;padding:14px;margin:0 0 10px}.qris img{width:180px;height:180px;flex:none;border-radius:8px;background:#fff;image-rendering:pixelated}.qris p{margin:4px 0;font-size:14px}.qris .small{font-size:12.5px;color:#667}.atau{text-align:center;font-size:13px;color:#667;margin:6px 0}@media(max-width:560px){.qris{flex-direction:column;text-align:center}.qris img{width:200px;height:200px}}
 .pay{background:#fff3e6;border-radius:14px;padding:14px 16px;margin:0 0 12px}.pay .r{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0}.pay b{font:700 22px Poppins,system-ui,sans-serif;color:var(--b)}
 .btn.sm{padding:7px 14px;font-size:13px}.btn.wa{background:#1f9d55}
 .kode{font:700 18px ui-monospace,Consolas,monospace;background:#fff;border:1.5px dashed var(--b);border-radius:8px;padding:2px 8px;color:var(--b)}
