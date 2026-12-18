@@ -4,9 +4,41 @@
 <main><div class="crumb"><a href="index.html">Beranda</a> › Video Tutorial</div>
 <img src="assets/img/ae/logo-terang.png" alt="Alwihasanesia Education" width="240" height="64" style="display:block;margin-top:20px;height:auto"><div class="kick" style="margin-top:14px">Untuk Bapak/Ibu guru SMP dan SMA</div><h1 style="margin:6px 0 8px">Video Tutorial</h1>
 <p style="max-width:760px;color:var(--g);margin:0">Rekaman kelas guru Alwihasanesia Education yang memakai buku <i>Fisika Dasar</i> sebagai bahan ajar. Video baru akan ditambahkan secara berkala. Sesi 1 dapat ditonton gratis.</p>
-<section class="box" style="margin-top:26px;padding:22px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><span class="tag" style="background:#e3f6ea;color:#1c7a43">Gratis</span><span class="tag">Sesi 1</span><span class="tag">±17 menit</span></div>
+<section class="box" style="margin-top:26px;padding:22px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><span class="tag" style="background:#e3f6ea;color:#1c7a43">Gratis</span><span class="tag">Sesi 1</span><span class="tag">±21 menit</span><span class="tag">10 soal interaktif</span></div>
 <h2 style="margin:0 0 12px;font-size:26px">Fisika Mulai dari Energi</h2>
-<div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/HQYq9JhwIns" title="Sesi 1: Fisika Mulai dari Energi" style="position:absolute;inset:0;width:100%;height:100%;border:0" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+<div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000"><iframe id="ytf" src="https://www.youtube-nocookie.com/embed/HQYq9JhwIns?enablejsapi=1&amp;rel=0&amp;playsinline=1" title="Sesi 1: Fisika Mulai dari Energi" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+<div id="si"><style>
+#si{margin-top:16px;border:1px solid #e3eaf6;border-radius:14px;padding:16px 18px;background:var(--bm)}
+#si .hd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline}
+#si .hd b{font-family:Poppins,system-ui,sans-serif;font-size:18px;color:var(--t)}
+#si .sc{font-weight:700;color:var(--b)}
+#si .kk{color:var(--j);font-weight:700;font-size:13.5px}
+#siq{margin-top:14px;background:#fff;border:1px solid #d7e2f3;border-radius:12px;padding:16px}
+#siq.live{border-color:var(--j);box-shadow:0 0 0 3px var(--jm)}
+#siq[hidden]{display:none}
+#siq h3{margin:2px 0 8px;font-size:21px;color:var(--t)}
+#siq ul{margin:0 0 10px;padding-left:20px;color:var(--g)}
+#si .f{display:flex;flex-wrap:wrap;gap:10px 14px;margin:10px 0}
+#si .f label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--g);flex:1 1 160px}
+#si input,#si select,#si textarea{font:16px Inter,system-ui,sans-serif;color:var(--t);background:#fff;border:1px solid #c9d6ec;border-radius:8px;padding:10px;min-height:44px;width:100%;box-sizing:border-box}
+#si textarea{min-height:120px;resize:vertical}
+#si .bt{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+#si .bt .btn{min-height:44px}
+#sifb{margin-top:10px;font-weight:700}#sifb.ok{color:#1c7a43}#sifb.bad{color:#b2361b}
+#siex{margin-top:6px;color:var(--t)}
+#si details{margin-top:12px}#si summary{cursor:pointer;font-weight:700;color:var(--b);min-height:32px}
+#si ol{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid #d7e2f3}
+#si li{border-bottom:1px solid #d7e2f3}
+#si li button{width:100%;border:0;background:none;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:9px 4px;font:15px Inter,system-ui,sans-serif;color:var(--t);cursor:pointer;min-height:44px}
+#si .dot{width:22px;height:22px;border-radius:50%;border:2px solid #c9d6ec;display:grid;place-items:center;font-size:12px;font-weight:700}
+#si .dot.ok{background:#1c7a43;border-color:#1c7a43;color:#fff}#si .dot.seen{border-color:var(--j)}
+#si .tm{color:var(--g);font-size:13px}
+</style>
+<div class="hd"><b>Soal interaktif</b><span class="sc" id="sisc">0 dari 9 soal hitung benar</span></div>
+<p class="note" style="margin:6px 0 0">Video berhenti sendiri di 10 titik soal. Ketik jawaban Anda di kotak yang muncul di sini, tekan Periksa, lalu lanjutkan videonya. Jika menonton dalam layar penuh, keluar dulu dari layar penuh untuk menjawab.</p>
+<div id="siq" hidden></div>
+<details><summary>Daftar 10 soal</summary><ol id="sil"></ol><p class="note" style="margin:8px 0 0">Tekan nama soal untuk melompat ke bagian videonya. Jawaban Anda hanya tersimpan di browser ini.</p></details>
+</div>
 <p style="margin:14px 0 0">Sesi pembuka kelas guru: mengapa pelajaran fisika sebaiknya dimulai dari energi, dan bagaimana memakai buku <i>Fisika Dasar</i> di kelas. Jadwal sesi berikutnya kita tentukan bersama di kolom komentar video.</p>
 <p style="margin:12px 0 0;display:flex;flex-wrap:wrap;gap:12px"><a class="btn" href="https://youtu.be/HQYq9JhwIns" target="_blank" rel="noopener">Tonton di YouTube</a><a class="btn b" href="sertifikat.html">Ambil sertifikat Sesi 1</a></p><p class="note" style="margin:10px 0 0">Sudah menonton sampai selesai? Isi nama dan asal sekolah di halaman sertifikat untuk mengunduh sertifikat keikutsertaan.</p></section>
 <h2 class="sec">Sesi berikutnya</h2>
@@ -17,4 +49,131 @@
 <p class="note" style="margin-top:26px">Ada pertanyaan tentang kelas guru? Sampaikan melalui <a href="masukan.html">halaman Masukan</a> atau kolom komentar YouTube.</p>
 </main>
 <footer><section class="aeft"><div class="in"><img src="assets/img/ae/logo-gelap.png" alt="Alwihasanesia Education" width="270" height="72" loading="lazy"><div><h2>Tentang Alwihasanesia Education</h2><p>Alwihasanesia Education adalah usaha pendidikan milik Muhamad Alwi Mujahid, penulis buku <i>Fisika Dasar</i>. Buku siswa, presentasi, dan simulasi di situs ini disediakan gratis, sedangkan pelatihan guru berbasis buku ini hadir lewat Video Tutorial.</p><p class="lk"><a href="video.html">Video Tutorial</a><a href="tentang.html">Penulis</a><a href="mailto:alwihasanesia84@gmail.com">alwihasanesia84@gmail.com</a><a href="tentang.html#donasi">Dukung pengembangan</a></p></div></div></section><div class="in"><span>Fisika Dasar untuk SMP · <a href="tentang.html">Muhamad Alwi Mujahid</a> · <a href="mailto:alwihasanesia84@gmail.com">alwihasanesia84@gmail.com</a> · <a href="tentang.html#donasi">Dukung pengembangan</a></span><span>© 2026 Muhamad Alwi Mujahid. Hak cipta dilindungi undang-undang. Boleh dipakai untuk belajar; dilarang digandakan atau diperjualbelikan tanpa izin penulis.</span></div></footer>
-<div id="dlm" class="modal" hidden></div><script src="assets/config.js?v=202612100758"></script><script src="assets/site.js?v=202612100758"></script></body></html>
+<script>
+(function(){
+const W=["Gerak dan Gaya","Panas dan Suhu","Getaran dan Bunyi","Listrik dan Magnet","Cahaya","Atom dan Alam Semesta"];
+const Q=[
+ {id:"wilayah",t:202.28,title:"Tebak wilayahnya",sub:"Bab 1, Peta Ilmu Fisika",
+  info:["Pilih wilayah fisika untuk setiap kejadian."],
+  f:[["senar","Senar gitar dipetik","sel","Getaran dan Bunyi"],["es","Es mencair","sel","Panas dan Suhu"],["kompas","Kompas menunjuk utara","sel","Listrik dan Magnet"],["pelangi","Pelangi","sel","Cahaya"],["bola","Bola menggelinding","sel","Gerak dan Gaya"]],
+  ex:"Senar gitar: Getaran dan Bunyi. Es mencair: Panas dan Suhu. Kompas: Listrik dan Magnet. Pelangi: Cahaya. Bola menggelinding: Gerak dan Gaya."},
+ {id:"titik",t:495.39,title:"Di mana titik keadaannya?",sub:"Latihan 1",
+  info:["Ayunan 25 butir, 3 kotak di kiri titik diam, sedang bergerak ke kanan.","Langkah: simpangan, butir tinggi, butir gerak, kecepatan, tanda arah."],
+  f:[["simp","Simpangan","num",-3],["kec","Kecepatan","num",4]],
+  ex:"Titiknya (−3, +4). Simpangan −3 karena di kiri. Butir tinggi (−3)×(−3) = 9, butir gerak 25 − 9 = 16, jadi kecepatan 4, dan positif karena bergerak ke kanan."},
+ {id:"vpergi",t:638.3,title:"Berapa kecepatan pergi di ketukan 1?",sub:"Bola dilempar ke atas, dari pengamatan",
+  info:["Tinggi bola di ketukan 1 adalah 4, di ketukan 2 adalah 7.","Kecepatan pergi = tinggi berikutnya − tinggi sekarang."],
+  f:[["a","Kecepatan pergi","num",3]],ex:"7 − 4 = 3."},
+ {id:"dorongan",t:663.7,title:"Berapa dorongannya?",sub:"Bola dilempar ke atas, dari pengamatan",
+  info:["Kecepatan pergi tiap ketukan: 4, 3, 2, 1, 0, −1, −2, …","Dorongan = perubahan kecepatan setiap ketukan."],
+  f:[["a","Dorongan","num",-1]],ex:"Kecepatannya turun 1 setiap ketukan, jadi dorongannya −1. Para ilmuwan menyebutnya percepatan."},
+ {id:"k",t:690.28,title:"Berapa nilai k?",sub:"Menghubungkan pengamatan dengan tabel energi",
+  info:["Aturan Lereng: dorongan = −k ÷ 2.","Dari pengamatan, dorongannya −1."],
+  f:[["a","k","num",2]],ex:"−k ÷ 2 = −1, jadi k = 2. Artinya k = 2 × besar dorongan: setiap naik satu petak, energi tinggi bertambah 2 butir."},
+ {id:"puncak",t:720.32,title:"Berapa tinggi puncaknya?",sub:"Tanpa tabel ketukan",
+  info:["Energi total bola 20 butir dan k = 2.","Tinggi puncak = energi total ÷ k."],
+  f:[["a","Tinggi puncak (petak)","num",10]],ex:"20 ÷ 2 = 10 petak, cocok dengan rekaman."},
+ {id:"etotal",t:792.29,title:"Berapa energi total di ketukan 2?",sub:"Tabel energi bola",
+  info:["Ketukan 2: tinggi 7, v datang 3, v pergi 2.","Energi total = v datang × v pergi + energi tinggi, dengan energi tinggi 2 butir per petak."],
+  f:[["a","Energi total (butir)","num",20]],ex:"3 × 2 + 2 × 7 = 6 + 14 = 20. Energi totalnya tetap 20 di setiap baris."},
+ {id:"tantangan",t:844.25,title:"Berapa nilai k untuk bola ini?",sub:"Tantangan, soal 15 Uji Pemahaman Bab 3",
+  info:["Rekaman tinggi bola lain: 0, 6, 10, 12, 12, 10, 6, 0.","Ingat: k = 2 × besar dorongan."],
+  f:[["a","k","num",4]],ex:"Kecepatan perginya 6, 4, 2, 0, −2, … turun 2 setiap ketukan, jadi dorongannya −2 dan k = 4."},
+ {id:"latihan2",t:947.89,title:"Ramalkan gerak bola di papan miring",sub:"Latihan 2, soal 9 Uji Pemahaman Bab 3",
+  info:["v datang 4 dari tempat 0, energi tinggi naik 2 butir per petak (dorongan −1).","Tulis tempat bola tiap ketukan sampai kembali ke 0, dipisah koma."],
+  f:[["tempat","Tempat tiap ketukan","list",[0,3,5,6,6,5,3,0]],["et","Energi total (butir)","num",12]],
+  ex:"Tempatnya 0, 3, 5, 6, 6, 5, 3, 0. Bola kembali ke 0 pada ketukan 7. Energi totalnya 12 di setiap ketukan, misalnya 4 × 3 + 0 = 12."},
+ {id:"rencana",t:1151.6,title:"Lengkapi rencana untuk kelas Anda",sub:"Kerja mandiri",
+  info:["Jenjang dan fase, tujuan pembelajaran, alat, dan pembagian waktu.","Pakai contoh Pertemuan A dan B sebagai pola."],
+  f:[["teks","Rencana Anda","txt"]],ex:""}
+];
+const NH=Q.filter(q=>q.f[0][2]!=="txt").length;
+const $=i=>document.getElementById(i);
+let S={ans:{},ok:{},seen:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("sesi1-int-web")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("sesi1-int-web",JSON.stringify(S))}catch(e){}};
+const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=s=>{s=String(s).trim().replace(/[\u2212\u2013]/g,"-").replace(",",".").replace(/^\+/,"");return s===""?NaN:Number(s)};
+const nok=()=>Object.keys(S.ok).filter(k=>S.ok[k]&&k!=="rencana").length;
+let P=null,ready=false,playing=false,lastT=-1,lastAt=0,hold=-1,doneShown=false;
+function list(){
+ $("sil").innerHTML=Q.map((q,i)=>`<li><button type="button" data-i="${i}"><span class="dot ${S.ok[q.id]?"ok":S.seen[q.id]?"seen":""}">${S.ok[q.id]?"\u2713":i+1}</span><span>${esc(q.title)}</span><span class="tm">${fmt(q.t)}</span></button></li>`).join("");
+ $("sisc").textContent=nok()+" dari "+NH+" soal hitung benar";
+}
+function field(q,[k,lab,typ]){
+ const id=`si-${q.id}-${k}`,val=esc(S.ans[id]??"");
+ if(typ==="sel")return `<label>${esc(lab)}<select id="${id}"><option value="">Pilih wilayah</option>${W.map(w=>`<option${S.ans[id]===w?" selected":""}>${w}</option>`).join("")}</select></label>`;
+ if(typ==="txt")return `<label style="flex-basis:100%">${esc(lab)}<textarea id="${id}">${val}</textarea></label>`;
+ return `<label>${esc(lab)}<input id="${id}" ${typ==="num"?'inputmode="decimal"':""} value="${val}" autocomplete="off"></label>`;
+}
+function show(i,live){
+ const q=Q[i],txt=q.f[0][2]==="txt",b=$("siq");
+ S.seen[q.id]=1;save();list();
+ b.hidden=false;b.className=live?"live":"";
+ b.innerHTML=`<div class="kk">${txt?"Kerja mandiri":"Coba dulu"} \u00b7 soal ${i+1} dari ${Q.length} \u00b7 ${esc(q.sub)}</div><h3>${esc(q.title)}</h3><ul>${q.info.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>
+ <form id="sifm"><div class="f">${q.f.map(f=>field(q,f)).join("")}</div>
+ <div class="bt">${txt?`<button type="button" class="btn b" id="sicp">Salin rencana</button>`:`<button class="btn b">Periksa</button><button type="button" class="btn o" id="sisee">Lihat jawaban</button>`}<button type="button" class="btn" id="sigo">Lanjutkan video</button></div></form>
+ <div id="sifb"></div><div id="siex"></div>`;
+ $("sifm").onsubmit=e=>{e.preventDefault();check(i)};
+ $("sifm").oninput=e=>{S.ans[e.target.id]=e.target.value;save()};
+ $("sigo").onclick=()=>resume(i);
+ if($("sisee"))$("sisee").onclick=()=>{$("siex").textContent=q.ex};
+ if($("sicp"))$("sicp").onclick=()=>{const t=$(`si-${q.id}-teks`).value;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$("sifb").className="ok";$("sifb").textContent="Rencana disalin."}).catch(()=>{$("sifb").className="";$("sifb").textContent="Salin manual: pilih teksnya lalu salin."})};
+ if(S.ok[q.id]&&!txt){$("sifb").className="ok";$("sifb").textContent="Sudah benar."}
+ if(live)b.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function check(i){
+ const q=Q[i];let good=true,empty=false;
+ for(const [k,,typ,ans] of q.f){
+  const raw=$(`si-${q.id}-${k}`).value;S.ans[`si-${q.id}-${k}`]=raw;
+  if(String(raw).trim()===""){empty=true;continue}
+  if(typ==="sel")good=good&&raw===ans;
+  else if(typ==="num")good=good&&num(raw)===ans;
+  else if(typ==="list"){const a=String(raw).split(/[,;\s]+/).filter(Boolean).map(num);good=good&&a.length===ans.length&&a.every((x,j)=>x===ans[j])}
+ }
+ const fb=$("sifb");
+ if(empty){fb.className="bad";fb.textContent="Isi dulu semua kotaknya.";save();return}
+ S.ok[q.id]=good;save();list();
+ fb.className=good?"ok":"bad";
+ fb.textContent=good?"Benar.":"Belum tepat. Coba sekali lagi, atau tekan Lihat jawaban.";
+ $("siex").textContent=good?q.ex:"";
+}
+function resume(i){
+ $("siq").className="";
+ if(!ready)return;
+ const q=Q[i];
+ if(P.getCurrentTime()<q.t+7.5){P.seekTo(q.t+7.7,true);lastT=-1}
+ P.playVideo();
+}
+function done(){
+ if(doneShown)return;doneShown=true;
+ const b=$("siq");b.hidden=false;b.className="";
+ b.innerHTML=`<div class="kk">Selesai</div><h3>${nok()} dari ${NH} soal hitung benar</h3><p style="margin:0">Terima kasih sudah menonton sampai selesai. Sertifikat Sesi 1 dapat diambil di <a href="sertifikat.html">halaman sertifikat</a>.</p>`;
+}
+// estimated play position: the player reports its time in steps, so count forward from the last report
+function est(){
+ const t=P.getCurrentTime(),now=performance.now();
+ if(t!==lastT){lastT=t;lastAt=now}
+ return playing?lastT+Math.min(1.5,(now-lastAt)/1000*(P.getPlaybackRate()||1)):lastT;
+}
+function tick(){
+ if(ready&&playing){
+  const t=est(),i=Q.findIndex(q=>t>=q.t+0.15&&t<q.t+1.6);
+  if(i<0)hold=-1;
+  else if(hold!==i){hold=i;P.pauseVideo();if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});show(i,true)}
+  if(t>=1265.5)done();
+ }
+ requestAnimationFrame(tick);
+}
+$("sil").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i;show(i,false);if(ready){hold=i;P.seekTo(Math.max(0,Q[i].t-8),true);lastT=-1;P.playVideo()}};
+window.onYouTubeIframeAPIReady=function(){
+ P=new YT.Player("ytf",{events:{
+  onReady:()=>{ready=true},
+  onStateChange:e=>{playing=e.data===1;lastT=-1;if(e.data===0)done()}
+ }});
+};
+const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s);
+list();requestAnimationFrame(tick);
+})();
+</script><div id="dlm" class="modal" hidden></div><script src="assets/config.js?v=202612100758"></script><script src="assets/site.js?v=202612100758"></script></body></html>
