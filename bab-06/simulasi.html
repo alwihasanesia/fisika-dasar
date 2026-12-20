@@ -87,7 +87,7 @@ function drawImp(){c.clearRect(0,0,W,H);const t=IM.ts[IM.ti],dp=MASS*IM.v,F=dp/t
  else{c.fillStyle='#fdf3e1';c.strokeStyle='#c9b48f';c.lineWidth=4;c.beginPath();c.ellipse(gx,ey,46,60,0,0,7);c.fill();c.stroke();if(done)txt('Selamat',gx,ey-100,{s:40,w:800,c:HJ});}
  // force bar
  const bx=1000,by=860,bh=Math.min(600,F*20);rr(bx,by-600,90,600,14);c.fillStyle='#eef3fb';c.fill();
- c.fillStyle=broke?'#d62828':HJ;rr(bx,by-bh,90,bh,14);c.fill();line(bx-20,by-BREAK*20,bx+110,by-BREAK*20,'#d62828',4);txt('batas pecah',bx+45,by-BREAK*20-24,{s:22,c:'#d62828'});txt('gaya',bx+45,by+30,{s:24,c:G});
+ c.fillStyle=broke?'#d62828':HJ;rr(bx,by-bh,90,bh,14);c.fill();line(bx-20,by-BREAK*20,bx+110,by-BREAK*20,'#d62828',4);txt('batas pecah',bx+122,by-BREAK*20,{s:22,c:'#d62828',a:'left'});txt('gaya',bx+45,by+30,{s:24,c:G});
  side(`<div class="card"><div class="f">perubahan momentum = massa × kecepatan</div><b class="big">${f(MASS,2)} × ${IM.v} = ${f(dp,2)} kg·m/s</b></div>
  <div class="card"><div class="f">gaya = perubahan momentum ÷ waktu</div><b class="big">${f(F,1)} N</b></div>
  <div class="card o">Telur pecah jika gayanya lebih dari sekitar <b>${BREAK} N</b>.</div>
